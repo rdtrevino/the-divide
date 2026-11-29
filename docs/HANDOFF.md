@@ -9,12 +9,9 @@
 - Design system: `game/apps/web/DESIGN.md` and `.impeccable/design.json`. Product truth: `game/apps/web/PRODUCT.md`. Direction contract: `game/apps/web/.impeccable/surfaces/src-table.md`.
 
 ## Next step
-TASK: #29 Learn to play (`game/apps/web/src/pages/Learn.tsx`, styles in `src/styles/pages.css`)
-- Restyle the 13 steps and the two click-to-try demos in the new system (DESIGN.md).
-- Check every step against V45: tokens, no offering and no harvest, 7 Days with Judgment Day (`rules/The_Divide_Rulebook_v15.md`, `rules/The_Divide_Quick_Guide.md`).
-- The demos use the same Card and Altar components and classes as the table, so learning looks like playing.
-- Acceptance: `npm run typecheck` and `npm test` in `game/`. Live captures at 1440x900 and 390x844. A `reviewer` pass against the contract and DESIGN.md.
-After that: #30 Rules, Cards, Stats and Replay, then #31 accessibility (axe on home, lobby, table, learn, rules, cards, stats). Close #22 when all of its sub-issues are closed.
+- #29 Learn is done (1da5d1b, closed).
+- A blind comparison is running in a separate session ("Blind review: two table designs for The Divide"). It compares the shipped table (B, f7957c4) with an alternative that shows the Evening on the Altar itself (A, branch `claude/adoring-shannon-o9wdgn-alt-table`, 00ce63e). The owner decides what to do with its verdict.
+- Then #30 Rules, Cards, Stats and Replay, then #31 accessibility (axe on home, lobby, table, learn, rules, cards, stats; include the site nav links, about 38px tall on phones). Close #22 when all of its sub-issues are closed.
 
 ## Known tight spots (table)
 - Phone 390x844, Judgment Day: the hand clears the sticky bar by only 1 to 2px. Any extra phone height pushes it under.
