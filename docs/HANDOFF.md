@@ -4,32 +4,34 @@
 "fully rework and redesign the divide using jumpstart:product, tracking what needs to be done in the github issues". The owner then chose: "stick with the gilded look, just rebuild cleanly".
 
 ## Done so far
-- Tracker rdtrevino/the-divide#22, sub-issues #23 to #32, on branch `claude/adoring-shannon-o9wdgn`.
-- Design system, drawn marks, table, cards and home rebuilt: commit 21d72ec onward (`git log --oneline main..HEAD`).
-- Headings first, readable small cards, phone fixes: 5a2e62d. Phone home order: 609e855.
-- A fresh finish review returned **fix**. Its mechanical items are done in the latest commit: one gold, the Day in tabular figures, labels no longer clipped or ellipsized, equal action buttons, home links, the Learn and blockquote cleanups.
-- Impeccable v4.12.0 refreshed in rdtrevino/jumpstart on its `claude/adoring-shannon-o9wdgn` branch (not merged; the kit ships on merge to main).
+- Tracker rdtrevino/the-divide#22, sub-issues #23 to #32, on branch `claude/adoring-shannon-o9wdgn` (`git log --oneline main..HEAD`).
+- Design system, drawn marks, table, cards, home: 21d72ec onward. Finish-review mechanical fixes: ccf8e6c.
+- Copy pass, from the owner (d56ea3b, #28): plain descriptions, no taglines. Home says "3 or 4 players · 25 to 35 minutes" (the owner asked for 3 to 6, then confirmed 3 or 4 because the lobby only offers 3 or 4). Rule: `game/apps/web/PRODUCT.md` principle 5.
+- Structural finish-review items (3749e12, #25 #26 #27): Altar largest and absorbing spare height, fixed-height bar, lift room above the hand, phone first screen (opponent strip, hand before Choir, one-row bar), the Evening holds the next Day's question in the bar, soft-hyphenated small card names.
+- A second finish review (project `reviewer` agent; the jumpstart finish-reviewer agent is not installed in this session) was run: see `game/apps/web/.impeccable/review/finish-review-2.md` (local only, gitignored) and the result recorded below.
 
 ## Decisions
-- `DECISIONS.md` (2026-11-29 line). Product truth: `game/apps/web/PRODUCT.md`. Direction contract: `game/apps/web/.impeccable/surfaces/src-table.md`.
+- `DECISIONS.md` (2026-11-29 lines). Product truth: `game/apps/web/PRODUCT.md`. Direction contract: `game/apps/web/.impeccable/surfaces/src-table.md`.
 
 ## Next step
-TASK: finish-review fixes, structural (#25, #26, #27)
-Goal: close the four open items from the finish review, then rerun it.
-1. Make the Altar the largest element in the stage. In `src/styles/table.css` and `src/lib/fit.ts`, `--cw-altar` should be at least `--cw-me` at 1440, and the Altar row should absorb spare height so no empty bands open above or below it. Give the Altar its own treatment (ground or edge) so it is not just another panel.
-2. Stop the board reflowing when the prompt changes height. Give `.prompt` a fixed desktop height matching its tallest state, and reserve the card lift above the hand row, so the lifted card no longer covers "Your hand".
-3. Phone first screen at 390x844: the Altar row and your hand must sit above the sticky decision bar. Collapse the opponents into one compact strip, and keep the bar to a single row of actions.
-4. Evening: never two asks at once. Either hold the next First Fruits prompt and its clock until "On to Day N" is pressed (check `apps/server/src/roomCore.ts` for timer behaviour first; any server change needs `npm test`), or reveal inline on the Altar with no overlay. On mobile, the Reaping and Glory lists must scroll above the panel's foot.
-Acceptance: `npm run typecheck` and `npm test` in `game/`, live captures at 1440x900 and 390x844 into `game/apps/web/.impeccable/review/`, then a fresh `jumpstart:impeccable-finish-reviewer` run with the same packet as before. Then spawn `jumpstart:impeccable-documenter` to write `game/apps/web/DESIGN.md` and `.impeccable/design.json` (#32).
+TASK: act on finish review 2, then DESIGN.md (#32)
+1. Read the review result below (or `finish-review-2.md` if it is still in the container). Fix its items in `game/apps/web/src/styles/table.css` and `src/table/*.tsx`.
+2. Recapture with the scripts `cap.cjs` and `home.cjs` (kept beside the captures in `.impeccable/review/`, local only; recreate from the commit message if missing): build, restart the dev server, then `node cap.cjs <dir> 1440 900 table-`, `390 844`, `1280 720 table- 3`. The script names each player at random, because names are claimed per browser.
+3. Write `game/apps/web/DESIGN.md` and `.impeccable/design.json` (#32) from the current tokens (`src/styles/base.css`), table rules and the contract.
+Acceptance: `npm run typecheck` and `npm test` in `game/`; captures reviewed; a reviewer pass returns ship.
 After that: #29 Learn, #30 Rules, Cards, Stats and Replay, #31 accessibility (axe).
 
 ## Open questions for the owner
-- Merge the jumpstart Impeccable refresh to main? Default: leave it on the branch until asked.
-- Open a pull request for the-divide redesign? Default: no PR until asked.
+- Merge the jumpstart Impeccable refresh to main? Default: leave it on its branch until asked.
+- Open a pull request for the redesign? Default: no PR until asked.
+- 5 and 6 player tables: not offered (retired in V45). Reopening them is a separate rules and engine job.
+
+## Review 2 result
+(pending when this was written)
 
 ## Read first
 - `game/apps/web/.impeccable/surfaces/src-table.md`
 - `game/apps/web/PRODUCT.md`
-- `game/apps/web/src/styles/table.css`
+- `game/apps/web/src/styles/table.css` (desktop rules, then `max-height: 700px`, `max-height: 800px`, phone `max-width: 760px`)
 - `game/apps/web/src/lib/fit.ts`
 - `game/SITE.md` (local run: `npm run dev` in `game/`, http://127.0.0.1:8787; restart it after every build)
