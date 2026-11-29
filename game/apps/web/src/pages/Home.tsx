@@ -72,7 +72,7 @@ export function Home() {
         <div class="home-links">
           <Link href="/cards" class="home-link"><b>Cards</b><span>Every card with its current text.</span></Link>
           <Link href="/rules" class="home-link"><b>Rules</b><span>The full rules, with a quick reference.</span></Link>
-          <Link href="/stats" class="home-link"><b>Stats</b><span>Which cards and Celestials are winning in real games.</span></Link>
+          <Link href="/stats" class="home-link"><b>Stats</b><span>Which cards win most often in real games.</span></Link>
         </div>
       </div>
     </Site>

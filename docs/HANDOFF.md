@@ -14,31 +14,25 @@
 - `DECISIONS.md` (2026-11-29 lines). Product truth: `game/apps/web/PRODUCT.md`. Direction contract: `game/apps/web/.impeccable/surfaces/src-table.md`.
 
 ## Next step
-TASK: DESIGN.md (#32), then a third review
-1. Review 2's eight items are fixed (see the commit after ddaea3c). Item 6 was the capture script scrolling, and the script now scrolls to the top before each shot. The same-Evening deferral (Table.tsx `deferred`) is checked by reading the code only: no capture has caught a same-Evening decision yet.
-2. Recapture with the scripts `cap.cjs` and `home.cjs` (kept beside the captures in `.impeccable/review/`, local only; recreate from the commit message if missing): build, restart the dev server, then `node cap.cjs <dir> 1440 900 table-`, `390 844`, `1280 720 table- 3`. The script names each player at random, because names are claimed per browser.
-3. Write `game/apps/web/DESIGN.md` and `.impeccable/design.json` (#32) from the current tokens (`src/styles/base.css`), table rules and the contract.
-Acceptance: `npm run typecheck` and `npm test` in `game/`; captures reviewed; a reviewer pass returns ship.
+TASK: fourth finish review, then close #25 #26 #27 #32
+- Review 2's eight items are fixed (34b20bd). Review 3 (STATUS: fix) found 7 of 8 met, with six new items. Fixed in the latest commit:
+  1. "Celestials" removed from the home Stats link.
+  2. Full printed cards under 130px switch to the compact face.
+  3. Evening cards are at least 72px wide.
+  4. The tokens box stays inside your facts column.
+  5. Phone Altar cards are the same size as your cards (phone `--cw-me` is now 17vw).
+  6. DESIGN.md covers the deferred case and the "1st" badge, and its quote is fixed.
+- Still open from review 3, minor: when people and bots are both waited on, the bar names only the people, but every waiting seat gets a ring (Players.tsx `active`). On the phone Evening, the verdict's neutral mark sits apart from the wrapped title (Evening.tsx `.verdict`).
+- Phone first screen is tight: the hand ends 4 to 5px above the bar at 390x844 (measured with the scratch script m.cjs). Any extra height on the phone breaks it.
+- Run a fresh `reviewer` with the same brief as review 3 (the contract, PRODUCT.md, DESIGN.md, captures in `.impeccable/review/`). On ship, close #25 #26 #27 #32.
+- Capture: build, restart the dev server, `node cap.cjs <dir> 1440 900 table-` (also 390 844, and 1280 720 table- 3). The scripts are in `.impeccable/review/` (local, gitignored).
+Acceptance: `npm run typecheck` and `npm test` in `game/`, and a reviewer returning ship.
 After that: #29 Learn, #30 Rules, Cards, Stats and Replay, #31 accessibility (axe).
 
 ## Open questions for the owner
 - Merge the jumpstart Impeccable refresh to main? Default: leave it on its branch until asked.
 - Open a pull request for the redesign? Default: no PR until asked.
 - 5 and 6 player tables: not offered (retired in V45). Reopening them is a separate rules and engine job.
-
-## Review 2 result
-STATUS: fix (independent reviewer). The lead's notes are in brackets.
-Items: 1 met at 1440, not at 1280x720. 2 met (the bar is 132px in all four states, and the lift is clear). 3 met with defects. 4 not met: in the 1280 Evening capture, the panel shows "Close" while the bar asks a same-Evening question (an Eternity choice) whose cards the panel covers.
-Fixes, most important first:
-1. During the Evening, put the Evening's own decision inside the panel (or hold every decision). See `Table.tsx` `held`. [Holding a Reaping decision would run its clock out, so the answer is to put it in the panel.]
-2. At 1280x720 the Altar cards (46px) are smaller than the hand's (50px), and the Altar row is mostly empty. Check the `.altar-row` cap of 1.35u with `100cqh` in table.css and the fitter. [The fitter sizes u by height, so the Altar could take more of u at short heights.]
-3. Small card names still split mid-word ("Lamenta-tion", "Mi-chael", "Kno w-"). The reviewer wants breaks only between words, so a single word must fit (a smaller font for long names, or wider small cards). [`softHyphens` in Card.tsx; the "Kno w" case is a card under 78px wide.]
-4. On the phone, the First Fruits prompt is cut at 2 lines ("placed face up on th..."). Shorten the engine's prompt for display, or allow 3 lines on phones.
-5. The top-bar Day is in Alegreya Sans, but the contract says Cinzel for the Day (table.css `.t-day b`).
-6. In the phone captures, opponent names sit under the sticky top bar. [Probably the capture script scrolling as it clicks: measured at scrollY 0, the strip starts at 98px, below the bar's 88px. Recheck.]
-7. At 1440 idle, Asher has the active ring while the bar says "Naomi is choosing". Check `active` in Players.tsx (it uses view.active during noon; the waiting seat may differ, e.g. a reaction).
-8. The home page says "Glory" without explaining it. Say "points", or explain it.
-Captures cannot show: motion, flips, hover zoom, touch press-and-hold, running timers, real players.
 
 ## Read first
 - `game/apps/web/.impeccable/surfaces/src-table.md`

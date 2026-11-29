@@ -76,7 +76,7 @@ Gold means "now". On the table it appears in two places:
 - The decision bar, when the decision is yours: gold border and ring on a warm dark fill, with the primary action in gold.
 - The card you have chosen: a bright gold ring, lifted.
 
-Cards you can choose also get a thin gold ring, so you can see what is pickable. Everything else is quiet surfaces. Nothing else glows. Glory numbers and links use bright gold as text colour only. The Altar has a deep-gold border, which is a rim, not a glow.
+Cards you can choose also get a thin gold ring, so you can see what is pickable. Everything else is quiet surfaces. Nothing else glows. Glory numbers and links use bright gold as text colour only. The Altar has a deep-gold border, which is a rim, not a glow. The "1st" badge (first player this Day) is a small soft-gold label (`--gold-soft` fill), a fact rather than a call to act.
 
 ## Layout of the table
 
@@ -113,15 +113,16 @@ Card faces follow the printed deck. Every measure on a face is in `em`, and the 
 |---|---|
 | `--cw-me` | Your hand and Choir (`--u`) |
 | `--cw-opp` | Opponents' cards (`--uo`) |
-| `--cw-altar` | Altar cards (`--u`) |
+| `--cw-altar` | Altar cards (`--u`; on phones, the same as your cards). They grow into spare height, up to 1.35 × `--u`, and shrink together only when the row is full |
 | `--cw-event` | Today's Event (1.3 × `--u`) |
 | `--cw-pile` | Deck and discard (0.48 × `--u`) |
-| `--cw-evening` | Cards in the Evening panel (0.62 × `--u`) |
+| `--cw-evening` | Cards in the Evening panel (0.62 × `--u`, at least 72px; 64px on phones) |
 | `--cw-reveal` | Revealed cards in the bar (46px) |
 
 On phones these are set from the viewport width with `clamp()`.
 
 - **Compact faces.** Small cards drop the rules text and enlarge the number, kind and name. Hovering or long-pressing shows the full card.
+- **Small full cards.** A full printed card under 130px wide (your hand and Choir on short screens and phones) switches to the compact face, because its rules text would be unreadable. Hover or long-press shows the full card.
 - **Very small cards.** At 78px wide or less, the head and foot are removed. The name is set in the UI face, in sentence case, sized from the length of its longest word.
 - **Names never split a word.** `Card.tsx` passes the longest word's length as `--len`, and the font size is chosen so that word fits on one line. A name may wrap between words, but never inside one.
 - **Sides.** Light cards use a pale field, Dark cards a near-black field, Neutral cards a gray one. Celestials carry their own jewel-toned field. Events are landscape.
@@ -132,14 +133,14 @@ On phones these are set from the viewport width with `clamp()`.
 - **Choosing.** When you are asked to pick a card, the cards you can pick are ringed and everything else steps back (dimmed). When you pick one, it lifts and scales up, and the other choices step back too. Hovering a pickable card lifts it slightly.
 - **Motion.** Cards move with one ease-out, `--ease`. Reveals flip once, then stay.
 - **One ask at a time.** The decision bar asks one question. If it is yours, the bar is gold. If someone else is deciding, it is quiet.
-- **The Evening rule.** The Evening panel covers the board only, never the bar. If your next choice arrives while the Evening panel is open, the bar does not ask yet. It says "Your next choice is ready. Close the Evening of Day N to see it." You close the panel, then the question appears.
+- **The Evening rule.** The Evening panel covers the board only, never the bar. If your next choice arrives while the Evening panel is open, the bar does not ask yet. It says "Your next choice is ready. Close the Evening of Day N to see it." You close the panel, then the question appears. Its clock keeps running, because the server starts it when the question exists. If instead a choice belongs to the same Evening (a Reaping decision), the panel closes so the bar can ask it, and the panel reopens once the Day is over (`deferred` in `Table.tsx`).
 - **Clock.** Each decision shows a countdown. It turns red and pulses when low.
 
 ## Copy
 
 Plain words, no slogans (principle 5 in `PRODUCT.md`). Describe the game the way you would to someone who has never played: what it is, how many play, how long it takes. No taglines, no mood lines. No game term (Day, Choir, Tide) before it is explained. Every claim must match what the site offers.
 
-Example, from the home page: "A strategy card game of secret sides, played online with friends." Then the facts line: "3 or 4 players · 25 to 35 minutes · Free in your browser."
+Example, from the home page: "A strategy card game of secret sides, played online with friends" Then the facts line: "3 or 4 players · 25 to 35 minutes · Free in your browser."
 
 Use the rulebook's terms exactly: Altar, Offer, Gather, Exalt, Choir, First Fruits, Glory, Tide, Day, Morning, Noon, Evening, Judgment Day, Host, Celestial, Event, Light, Dark.
 
