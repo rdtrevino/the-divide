@@ -56,25 +56,8 @@ const Placeholder = () => (
   </svg>
 );
 
-/** Soft hyphens at syllable-like breaks (vowel, consonant, vowel; or between two consonants), so a long name on a
- *  very small card wraps as "Mode-ration", never mid-letter. Invisible unless the name actually wraps. */
-const SHY = '\u00ad';
-export function softHyphens(word: string): string {
-  if (word.length < 6) return word;
-  const v = (c: string) => /[aeiouy]/i.test(c);
-  const out: string[] = [];
-  for (let i = 0; i < word.length; i++) {
-    out.push(word[i]);
-    const left = i + 1, right = word.length - left;
-    if (left < 2 || right < 3 || !/[a-z]/i.test(word[i]) || !/[a-z]/i.test(word[i + 1] ?? '')) continue;
-    const a = word[i], b = word[i + 1], c = word[i + 2] ?? '';
-    const pair = (b + c).toLowerCase();
-    const digraph = ['th', 'ch', 'sh', 'ph', 'gh', 'wh'].includes(pair);
-    // V | CV  (a consonant digraph counts as one consonant), or C | C between vowels.
-    if ((v(a) && !v(b) && (v(c) || digraph)) || (!v(a) && !v(b) && v(word[i - 1] ?? '') && v(c) && !['th', 'ch', 'sh', 'ph', 'gh', 'wh'].includes((a + b).toLowerCase()))) out.push(SHY);
-  }
-  return out.join('');
-}
+/** The longest word in a name: very small cards shrink the name so that word fits on one line, never split. */
+const longest = (name: string) => Math.max(...name.split(/\s+/).map((w) => w.length));
 
 export function Card(p: CardProps) {
   const style = { '--w': typeof p.w === 'number' ? `${p.w}px` : p.w } as any;
@@ -109,7 +92,7 @@ export function Card(p: CardProps) {
         <div class="card-in">
           <div class="c-head"><span class="c-num">{host.number}</span><span class="c-kind">{p.compact ? '' : alignLabel[host.alignment]}</span></div>
           <div class={`c-art${art ? '' : ' blank'}`}>{art ? <img src={art} alt="" loading="lazy" draggable={false} /> : <Placeholder />}</div>
-          <div class={`c-name${host.name.length > 9 ? ' long' : ''}`}><span>{softHyphens(host.name)}</span></div>
+          <div class={`c-name${host.name.length > 9 ? ' long' : ''}`}><span style={{ '--len': longest(host.name) } as any}>{host.name}</span></div>
           <div class={`c-text${len > 210 ? ' xlong' : len > 135 ? ' long' : ''}`}>{host.text}</div>
           <div class="c-foot">{value && <b>{value}</b>}<span>{p.compact && value ? alignLabel[host.alignment].replace(' or ', '/').replace(' and ', '+') : alignLabel[host.alignment]}</span></div>
         </div>
@@ -127,7 +110,7 @@ export function Card(p: CardProps) {
         <div class="card-in">
           <div class="c-head"><span class="c-num">{cel.numeral}</span><span class="c-kind">{p.compact ? '' : 'Celestial'}</span></div>
           <div class={`c-art${art ? '' : ' blank'}`}>{art ? <img src={art} alt="" loading="lazy" draggable={false} /> : <Placeholder />}</div>
-          <div class={`c-name${cel.name.length > 9 ? ' long' : ''}`}><span>{softHyphens(cel.name)}</span></div>
+          <div class={`c-name${cel.name.length > 9 ? ' long' : ''}`}><span style={{ '--len': longest(cel.name) } as any}>{cel.name}</span></div>
           <div class={`c-text${cel.text.length > 150 ? ' xlong' : cel.text.length > 95 ? ' long' : ''}`}>{cel.text}</div>
         </div>
         {extras}

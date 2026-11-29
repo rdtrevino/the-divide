@@ -82,11 +82,12 @@ function Status(p: { isBot: boolean; connected: boolean; away: boolean; first: b
   );
 }
 
-export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting; skew: number; connected: boolean; away: boolean }) {
+export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting; anyWaiting?: boolean; skew: number; connected: boolean; away: boolean }) {
   const pick = useContext(PickCtx);
   const pl = p.view.players[p.seat];
   const opt = pick.seat.get(p.seat);
-  const active = p.view.active === p.seat && p.view.phase === 'noon';
+  // The ring marks whoever the table is waiting on; between decisions, whose turn it is.
+  const active = p.waiting ? true : !p.anyWaiting && p.view.active === p.seat && p.view.phase === 'noon';
   const winner = p.view.result?.winners.includes(p.seat);
   return (
     <div

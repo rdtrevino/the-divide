@@ -14,7 +14,7 @@
 .t-mark { font-size: 15px; white-space: nowrap; }
 .t-mark:hover { text-decoration: none; color: var(--gold-bright); }
 .t-day { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
-.t-day b { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.t-day b { font-family: var(--font-title); font-weight: 600; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
 .t-day span { font-size: 14px; color: var(--muted); }
 /* The table code; a click copies the invite link. */
 .t-room { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; padding: 4px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: transparent; cursor: pointer; transition: border-color 0.15s; }
@@ -154,7 +154,7 @@
 .altar-measure { margin-left: auto; width: min(260px, 100%); }
 .altar-row { flex: 1; display: flex; flex-wrap: nowrap; gap: 10px; justify-content: center; align-content: center; min-height: calc(var(--cw-altar) * 1.4); align-items: center; container-type: size; }
 /* One row, always: the cards are as large as yours until the row is full, then shrink together (--n is set by Center.tsx). */
-.altar-row > * { --cw-altar-fit: min(var(--cw-altar) * 1.35, 100cqh / 1.42, calc((100cqi - (var(--n, 1) - 1) * 10px) / var(--n, 1))); }
+.altar-row > * { --cw-altar-fit: min(var(--cw-altar) * 1.35, 100cqh / 1.4, calc((100cqi - (var(--n, 1) - 1) * 10px) / var(--n, 1))); }
 .altar-row > .altar-tok { width: calc(var(--cw-altar-fit) * 0.42); height: calc(var(--cw-altar-fit) * 0.42); }
 .altar-empty { font-size: 16px; }
 
@@ -425,7 +425,7 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .mine-zone.hand .zone-label { margin-bottom: 14px; }
   .prompt { height: auto; position: sticky; bottom: 0; z-index: 50; margin: 0 -12px; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .prompt-top { flex-wrap: nowrap; align-items: flex-start; }
-  .prompt-text { flex: 1 1 auto; min-width: 0; font-size: 16.5px; }
+  .prompt-text { flex: 1 1 auto; min-width: 0; font-size: 16px; -webkit-line-clamp: 3; }
   .prompt-opts .confirm { flex: none; margin-left: auto; position: sticky; right: 0; box-shadow: -14px 0 12px 2px #2a2114; }
   .evening { position: fixed; inset: var(--top-h) 0 var(--prompt-h) 0; padding: 8px; }
   .evening-in { padding: 12px 14px; }

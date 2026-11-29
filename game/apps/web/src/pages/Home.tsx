@@ -33,7 +33,7 @@ export function Home() {
         <div class="home-hero">
           <h1 class="wordmark home-mark">The Divide</h1>
           <p class="home-lede">A strategy card game of secret sides, played online with friends</p>
-          <p class="home-how">Each player secretly holds a mix of Light and Dark. On your turn you either play a card onto the shared Altar to help one side win the round, or keep it to build your own set of scoring cards. The most Glory at the end wins.</p>
+          <p class="home-how">Each player secretly holds a mix of Light and Dark. On your turn you either play a card onto the shared Altar to help one side win the round, or keep it to build your own set of scoring cards. The player with the most points at the end wins.</p>
           <p class="home-sub">3 or 4 players · 25 to 35 minutes · Free in your browser</p>
           <div class="home-fan" aria-hidden="true">
             <Card id="host-uriel" w={190} zoom={false} />

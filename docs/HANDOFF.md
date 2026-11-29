@@ -14,8 +14,8 @@
 - `DECISIONS.md` (2026-11-29 lines). Product truth: `game/apps/web/PRODUCT.md`. Direction contract: `game/apps/web/.impeccable/surfaces/src-table.md`.
 
 ## Next step
-TASK: act on finish review 2, then DESIGN.md (#32)
-1. Fix the eight items in "Review 2 result" below in `game/apps/web/src/styles/table.css` and `src/table/*.tsx`.
+TASK: DESIGN.md (#32), then a third review
+1. Review 2's eight items are fixed (see the commit after ddaea3c). Item 6 was the capture script scrolling, and the script now scrolls to the top before each shot. The same-Evening deferral (Table.tsx `deferred`) is checked by reading the code only: no capture has caught a same-Evening decision yet.
 2. Recapture with the scripts `cap.cjs` and `home.cjs` (kept beside the captures in `.impeccable/review/`, local only; recreate from the commit message if missing): build, restart the dev server, then `node cap.cjs <dir> 1440 900 table-`, `390 844`, `1280 720 table- 3`. The script names each player at random, because names are claimed per browser.
 3. Write `game/apps/web/DESIGN.md` and `.impeccable/design.json` (#32) from the current tokens (`src/styles/base.css`), table rules and the contract.
 Acceptance: `npm run typecheck` and `npm test` in `game/`; captures reviewed; a reviewer pass returns ship.

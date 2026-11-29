@@ -122,5 +122,5 @@
   .card.compact .c-name { flex: none; padding: 3px 3px 5px; margin: 0; border-top: 0; }
   .card.compact .c-art + .c-name { padding-top: 3px; margin-top: 0; }
   .card.compact .c-name::before, .card.compact .c-name::after { display: none; }
-  .card.compact .c-name span, .card.compact .c-name.long span { font-family: var(--font-ui); font-weight: 700; font-size: 11px; line-height: 1.1; letter-spacing: 0; text-transform: none; width: 100%; text-align: center; white-space: normal; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.compact .c-name span, .card.compact .c-name.long span { font-family: var(--font-ui); font-weight: 700; font-size: clamp(7.5px, calc((100cqi - 8px) / (var(--len, 8) * 0.53)), 11px); line-height: 1.1; letter-spacing: 0; text-transform: none; width: 100%; text-align: center; white-space: normal; overflow-wrap: normal; hyphens: manual; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }

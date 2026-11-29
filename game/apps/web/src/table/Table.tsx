@@ -80,6 +80,13 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
     const tide = snap.fresh.find((e) => e.kind === 'tide');
     if (tide) { setEvening(tide.day); setShowResult(true); }
   }, [snap.fresh]);
+  const [deferred, setDeferred] = useState<number | null>(null);
+  useEffect(() => {
+    if (evening !== null && decision && view.day === evening && view.phase !== 'ended') { setDeferred(evening); setEvening(null); }
+  }, [evening, decision?.id]);
+  useEffect(() => {
+    if (deferred !== null && (view.day > deferred || view.phase === 'ended')) { setEvening(deferred); setDeferred(null); }
+  }, [deferred, view.day, view.phase]);
   const recent = useMemo(() => snap.log.filter((e) => !HERALD_SKIP.has(e.kind)).slice(-2), [snap.log]);
 
   const [copied, setCopied] = useState(false);
@@ -137,7 +144,7 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
               <button class="btn quiet small opp-toggle" aria-expanded={oppOpen || oppNeeded} onClick={() => setOppOpen(!oppOpen)} disabled={oppNeeded}>{oppOpen || oppNeeded ? 'Hide their cards' : 'Show their cards'}</button>
               <div class={`opponents${oppOpen || oppNeeded ? ' open' : ''}`}>
                 {order.map((seat) => (
-                  <PlayerPanel key={seat} view={view} seat={seat} waiting={waitingOf(seat)} skew={snap.skew} connected={state.room.seats[seat]?.connected ?? true} away={state.room.seats[seat]?.away ?? false} />
+                  <PlayerPanel key={seat} view={view} seat={seat} waiting={waitingOf(seat)} anyWaiting={state.waiting.length > 0} skew={snap.skew} connected={state.room.seats[seat]?.connected ?? true} away={state.room.seats[seat]?.away ?? false} />
                 ))}
               </div>
               <Center view={view} />
