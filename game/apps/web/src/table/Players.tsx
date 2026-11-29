@@ -150,10 +150,10 @@ export function MyArea(p: { view: GameView; seat: number }) {
       </div>
       <div class="mine-zone hand">
         <div class="zone-label">Your hand</div>
-        <div class="zone-row" id={`hand-${p.seat}`}>
+        <div class="zone-row" id={`hand-${p.seat}`} style={{ '--n': Math.max(3, hand.length) } as any}>
           {hand.map((id) => {
             const opt = pick.card.get(id);
-            return <Card key={id} id={id} w="var(--cw-me)" flip={id} flipFrom="#deck" selectable={!!opt} selected={!!opt && pick.selected.has(opt)} onClick={opt ? () => pick.choose(opt) : undefined} onDblClick={opt ? () => pick.choose(opt, true) : undefined} />;
+            return <Card key={id} id={id} w="var(--cw-hand, var(--cw-me))" flip={id} flipFrom="#deck" selectable={!!opt} selected={!!opt && pick.selected.has(opt)} onClick={opt ? () => pick.choose(opt) : undefined} onDblClick={opt ? () => pick.choose(opt, true) : undefined} />;
           })}
           {!hand.length && <span class="muted empty-hand">No cards in hand</span>}
         </div>

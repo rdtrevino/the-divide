@@ -42,7 +42,7 @@ export function Center(p: { view: GameView }) {
             <Measure light={tally.light} dark={tally.dark} hidden={hidden + view.altarTokens.length * 2} />
           </div>
         </div>
-        <div class="altar-row">
+        <div class="altar-row" style={{ '--n': Math.max(1, view.altar.length + view.altarTokens.length * 0.5) } as any}>
           {view.altar.map((a, i) => {
             let key = a.id;
             if (!key) {
@@ -58,7 +58,7 @@ export function Center(p: { view: GameView }) {
               <Card
                 key={key}
                 id={a.id}
-                w="var(--cw-altar)"
+                w="var(--cw-altar-fit, var(--cw-altar))"
                 compact
                 hiddenOwn={a.facedown && !!a.id}
                 owner={a.offeredBy}

@@ -88,6 +88,8 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
   };
 
   const [side, setSide] = useState(false);
+  // Phones show opponents as one compact strip; their cards open on request, or by themselves when a choice needs them.
+  const [oppOpen, setOppOpen] = useState(false);
   const [chatSeen, setChatSeen] = useState(snap.chat.length);
   useEffect(() => { if (side || window.innerWidth > 1080) setChatSeen(snap.chat.length); }, [snap.chat.length, side]);
 
@@ -98,6 +100,9 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
 
   // While you are choosing, cards you can choose glow and the rest of the board dims.
   const choosing = !!decision && (maps.card.size > 0 || maps.altar.size > 0 || !!maps.deck || maps.seat.size > 0);
+  const oppNeeded = order.some((s) => { const pl = view.players[s]; return (!!pl.celestial && maps.card.has(pl.celestial)) || pl.choir.some((c) => !!c.id && maps.card.has(c.id)); });
+  // One ask at a time: while the Evening panel is open, a question from the next Day waits in the bar (its clock still shows).
+  const held = evening !== null && !!decision && (view.day > evening || ended);
 
   return (
     <PickCtx.Provider value={pick}>
@@ -129,7 +134,8 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
           )}
           <div class="board-wrap" ref={wrapRef}>
             <div class={`board${choosing ? ' choosing' : ''}`} ref={boardRef} data-scale="1">
-              <div class="opponents">
+              <button class="btn quiet small opp-toggle" aria-expanded={oppOpen || oppNeeded} onClick={() => setOppOpen(!oppOpen)} disabled={oppNeeded}>{oppOpen || oppNeeded ? 'Hide their cards' : 'Show their cards'}</button>
+              <div class={`opponents${oppOpen || oppNeeded ? ' open' : ''}`}>
                 {order.map((seat) => (
                   <PlayerPanel key={seat} view={view} seat={seat} waiting={waitingOf(seat)} skew={snap.skew} connected={state.room.seats[seat]?.connected ?? true} away={state.room.seats[seat]?.away ?? false} />
                 ))}
@@ -142,6 +148,7 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
           <Prompt
             view={view}
             decision={decision}
+            held={held ? evening : null}
             more={Math.max(0, view.decisions.length - 1)}
             pick={pick}
             waiting={state.waiting}
