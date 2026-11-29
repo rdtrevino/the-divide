@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "tokens": {
+    "color": {
+      "void": "#14100c",
+      "night": "#1b1611",
+      "ember": "#221b14",
+      "ember-2": "#2c231a",
+      "line": "#3a3024",
+      "line-soft": "#2a2219",
+      "cream": "#efe6d2",
+      "cream-bright": "#fbf4e4",
+      "muted": "#b5a98f",
+      "faint": "#857a66",
+      "gold": "#d4ab4f",
+      "gold-bright": "#e6c36a",
+      "gold-deep": "#8a6c2c",
+      "gold-soft": "#c7a764",
+      "gold-ink": "#1d1406",
+      "light": "#e9d08a",
+      "light-ink": "#2a1f0c",
+      "dark": "#8f84d6",
+      "dark-deep": "#4b4290",
+      "dark-text": "#bcb3f2",
+      "neutral": "#9a9186",
+      "danger": "#e0684f",
+      "parchment": "#f1e6cb",
+      "seat-0": "#e48aa8",
+      "seat-1": "#6ab8b8",
+      "seat-2": "#e8814a",
+      "seat-3": "#a9a2e6"
+    },
+    "font": {
+      "wordmark": "Cinzel Decorative",
+      "title": "Cinzel",
+      "ui": "Alegreya Sans",
+      "card": "IM Fell English"
+    },
+    "radius": { "sm": "6px", "md": "10px", "lg": "14px" },
+    "ease": "cubic-bezier(0.22, 0.8, 0.26, 1)"
+  },
+  "rules": [
+    "Gold means now: the decision bar and the chosen card. Nothing else glows.",
+    "Cinzel Decorative only for the wordmark; Cinzel only for page titles, the Altar title and the Day.",
+    "Alegreya Sans for everything read or clicked; IM Fell English on card faces; tabular figures for Glory.",
+    "A side is never shown by color alone: sun for Light, crescent for Dark.",
+    "The Altar is the largest element and absorbs spare height.",
+    "The decision bar has a fixed height (132px; 96px on short screens).",
+    "Card sizes come from the fitter (--u, --uo) on desktop and from the width on phones (760px and under).",
+    "Small-card names never split a word.",
+    "One ease-out for all motion; reveals flip once.",
+    "One ask at a time; while the Evening panel is open the bar says the next choice is ready.",
+    "Copy is plain words with no slogans (PRODUCT.md principle 5).",
+    "Tokens live in base.css; update DESIGN.md and design.json in the same commit."
+  ],
+  "surfaces": ["home", "lobby", "table", "learn", "rules", "cards", "stats", "replay"]
+}
