@@ -13,6 +13,10 @@ export function Zoom() {
   useEffect(() => {
     let timer = 0;
     let current: Element | null = null;
+    // A card that slides under a resting mouse (the table changing) does not open the preview; only a moving mouse does.
+    // (Browsers send a pointermove when the page changes under a still mouse, so only a change of position counts.)
+    let lastMove = 0, mx = -1, my = -1;
+    const moved = (e: PointerEvent) => { if (e.clientX !== mx || e.clientY !== my) { mx = e.clientX; my = e.clientY; lastMove = Date.now(); } };
     const zoomable = (t: EventTarget | null) => {
       const el = (t as Element | null)?.closest?.('[data-zoom]') ?? null;
       return el && !el.closest('[data-no-zoom]') ? el : null;
@@ -47,6 +51,7 @@ export function Zoom() {
     const hide = () => { clearTimeout(timer); current = null; setShown(null); };
     const over = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if (Date.now() - lastMove > 250) return;
       const el = zoomable(e.target);
       if (el === current) return;
       clearTimeout(timer);
@@ -63,6 +68,7 @@ export function Zoom() {
       timer = window.setTimeout(() => setShown(place(el)), 420);
     };
     const up = (e: PointerEvent) => { if (e.pointerType !== 'mouse') hide(); };
+    document.addEventListener('pointermove', moved, { passive: true });
     document.addEventListener('pointerover', over);
     document.addEventListener('pointerdown', down);
     document.addEventListener('pointerup', up);
@@ -71,6 +77,7 @@ export function Zoom() {
     window.addEventListener('blur', hide);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener('pointermove', moved);
       document.removeEventListener('pointerover', over);
       document.removeEventListener('pointerdown', down);
       document.removeEventListener('pointerup', up);

@@ -1,40 +1,64 @@
-/* The Divide: colours, type and shared controls, taken from the card design system (Eden). */
+/* The Divide: the gilded look, rebuilt cleanly (issue #23).
+   One ground, two surface steps, one gold for what matters now, Light and Dark as the poles.
+   Cinzel is the title voice (wordmark, page titles, the Day); Alegreya Sans is everything read or clicked. */
 @font-face { font-family: 'Cinzel'; font-weight: 400 900; font-display: swap; src: url('../fonts/cinzel.woff2') format('woff2'); }
 /* The title font's decorative H has extra room on its left (scripts/spaced-h.py), so "The" never looks joined. */
-@font-face { font-family: 'Cinzel Decorative'; font-weight: 400; font-display: swap; src: url('../fonts/cinzel-decorative-400.woff2') format('woff2'); }
 @font-face { font-family: 'Cinzel Decorative'; font-weight: 700; font-display: swap; src: url('../fonts/cinzel-decorative-700.woff2') format('woff2'); }
-@font-face { font-family: 'Cinzel Decorative'; font-weight: 900; font-display: swap; src: url('../fonts/cinzel-decorative-900.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('../fonts/alegreya-sans-400-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('../fonts/alegreya-sans-400-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('../fonts/alegreya-sans-700-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('../fonts/alegreya-sans-700-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* The card faces still use the printed deck's text face. */
 @font-face { font-family: 'IM Fell English'; font-style: normal; font-display: swap; src: url('../fonts/im-fell-english.woff2') format('woff2'); }
 @font-face { font-family: 'IM Fell English'; font-style: italic; font-display: swap; src: url('../fonts/im-fell-english-italic.woff2') format('woff2'); }
 
 :root {
-  --void: #0d0b08;
-  --night: #1a1410;
-  --ember: #2a1f14;
-  --ember-2: #36281a;
-  --cream: #f6ead2;
-  --cream-bright: #fff6de;
-  --parchment: #e8d9b0;
-  --gold: #c9922a;
-  --gold-bright: #e8c84a;
-  --gold-deep: #a87c1f;
-  --gold-soft: #c8a060;
-  --light: #e7c24a;
-  --dark: #7d6fd0;
-  --dark-deep: #4a3d8c;
+  /* Ground and surfaces */
+  --void: #14100c;
+  --night: #1b1611;
+  --ember: #221b14;
+  --ember-2: #2c231a;
+  --line: #3a3024;
+  --line-soft: #2a2219;
+  /* Ink */
+  --cream: #efe6d2;
+  --cream-bright: #fbf4e4;
+  --muted: #b5a98f;
+  --faint: #857a66;
+  /* The one gold */
+  --gold: #d4ab4f;
+  --gold-bright: #e6c36a;
+  --gold-deep: #8a6c2c;
+  --gold-soft: #c7a764;
+  --gold-ink: #1d1406;
+  /* The poles: Light (sun) and Dark (crescent) */
+  --light: #e9d08a;
+  --light-ink: #2a1f0c;
+  --dark: #8f84d6;
+  --dark-deep: #4b4290;
+  --dark-text: #bcb3f2;
   --neutral: #9a9186;
-  --danger: #d2553f;
-  --muted: rgba(246, 234, 210, 0.58);
-  --faint: rgba(246, 234, 210, 0.32);
-  --hair: rgba(201, 146, 42, 0.3);
-  --hair-soft: rgba(201, 146, 42, 0.16);
-  --font-display: 'Cinzel Decorative', Georgia, serif;
+  --danger: #e0684f;
+  --parchment: #f1e6cb;
+  /* Legacy names, kept so older rules read from the same tokens */
+  --hair: var(--line);
+  --hair-soft: var(--line-soft);
+  /* Type */
+  --font-wordmark: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  --font-display: 'Cinzel', Georgia, serif;
   --font-title: 'Cinzel', Georgia, serif;
-  --font-body: 'IM Fell English', Georgia, serif;
-  --seat-0: #e8c84a;
+  --font-ui: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: var(--font-ui);
+  --font-card: 'IM Fell English', Georgia, serif;
+  /* Seats */
+  --seat-0: #e6c36a;
   --seat-1: #6ab8b8;
-  --seat-2: #e87030;
+  --seat-2: #e8814a;
   --seat-3: #a9a2e6;
+  /* Shape and motion */
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
   --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
 }
 
@@ -43,67 +67,81 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--void);
   color: var(--cream);
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: 17px;
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: lining-nums;
+  scrollbar-color: var(--line) transparent;
 }
 #app { min-height: 100%; }
-a { color: var(--gold); text-decoration: none; }
-a:hover { color: var(--gold-bright); }
-h1, h2, h3 { font-family: var(--font-title); font-weight: 600; letter-spacing: 0.08em; margin: 0; }
+a { color: var(--gold-bright); text-decoration: none; text-underline-offset: 3px; }
+a:hover { color: var(--cream-bright); text-decoration: underline; }
+h1, h2, h3 { font-family: var(--font-title); font-weight: 600; letter-spacing: 0.02em; margin: 0; line-height: 1.15; text-wrap: balance; }
 button { font: inherit; color: inherit; }
-::selection { background: rgba(201, 146, 42, 0.4); }
+::selection { background: rgba(212, 171, 79, 0.38); color: var(--cream-bright); }
+input { caret-color: var(--gold-bright); }
 
-.eyebrow { font-family: var(--font-title); font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold-soft); }
-.wordmark { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.2em; color: var(--gold); text-shadow: 0 0 40px rgba(201, 146, 42, 0.45), 0 2px 0 rgba(0, 0, 0, 0.8); text-transform: uppercase; }
-.rule { display: flex; align-items: center; gap: 14px; color: var(--gold-soft); }
-.rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--hair) 30%, var(--hair) 70%, transparent); }
+/* A quiet label: sentence case, the UI face, no tracking. */
+.eyebrow { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.wordmark { font-family: var(--font-wordmark); font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+.rule { display: flex; align-items: center; gap: 14px; color: var(--faint); font-size: 14px; }
+.rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .muted { color: var(--muted); }
-.num { font-family: var(--font-title); font-variant-numeric: tabular-nums lining-nums; }
+.num { font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; }
 
+/* Buttons: primary (the one gold), secondary, quiet. */
 .btn {
-  font-family: var(--font-title); font-weight: 600; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
-  padding: 11px 20px; border-radius: 6px; border: 1px solid var(--gold-deep); background: linear-gradient(#2b2013, #1d150c);
-  color: var(--cream); cursor: pointer; transition: transform 0.12s var(--ease), border-color 0.15s, background 0.15s, box-shadow 0.15s; white-space: nowrap;
+  font-family: var(--font-ui); font-weight: 700; font-size: 15px; letter-spacing: 0; line-height: 1.2;
+  min-height: 42px; padding: 10px 18px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--ember-2);
+  color: var(--cream); cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.12s var(--ease); white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
 }
-.btn:hover:not(:disabled) { border-color: var(--gold-bright); box-shadow: 0 0 0 1px rgba(232, 200, 74, 0.25), 0 6px 18px rgba(0, 0, 0, 0.5); transform: translateY(-1px); }
-.btn:active:not(:disabled) { transform: translateY(0); }
-.btn:disabled { opacity: 0.4; cursor: default; }
-.btn.primary { background: linear-gradient(#d9a233, #b17f1c); color: #1a1208; border-color: #e8c84a; }
-.btn.primary:hover:not(:disabled) { background: linear-gradient(#e8b440, #c18c22); }
-.btn.quiet { border-color: var(--hair); background: transparent; color: var(--muted); }
-.btn.quiet:hover:not(:disabled) { color: var(--cream); }
-.btn.small { padding: 6px 12px; font-size: 11px; letter-spacing: 0.14em; }
-.btn:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.btn:hover:not(:disabled) { border-color: var(--gold-deep); background: #352a1e; color: var(--cream-bright); text-decoration: none; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+.btn.primary:hover:not(:disabled) { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--gold-ink); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.quiet:hover:not(:disabled) { color: var(--cream); background: var(--ember); border-color: transparent; }
+.btn.small { min-height: 32px; padding: 5px 11px; font-size: 14px; }
+.btn.big { min-height: 48px; font-size: 16px; padding: 12px 22px; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 
 .field {
-  font-family: var(--font-body); font-size: 18px; color: var(--cream); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--hair);
-  border-radius: 6px; padding: 10px 14px; width: 100%;
+  font-family: var(--font-ui); font-size: 17px; color: var(--cream); background: var(--void); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 10px 14px; width: 100%; min-height: 44px; transition: border-color 0.15s;
 }
+.field:hover { border-color: var(--gold-deep); }
 .field::placeholder { color: var(--faint); }
-select.field { appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+select.field { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 select.field option { background: var(--night); color: var(--cream); }
 
-.panel { background: linear-gradient(180deg, rgba(42, 31, 20, 0.72), rgba(26, 20, 16, 0.72)); border: 1px solid var(--hair-soft); border-radius: 10px; }
+.panel { background: var(--night); border: 1px solid var(--line-soft); border-radius: var(--r-lg); }
+
+/* The side marks: a sun for Light, a crescent for Dark, so a side never rests on colour alone. */
+.side-mark { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; flex: none; }
 
 /* Site frame for the non-game pages. */
-.site { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(1200px 600px at 50% -10%, rgba(201, 146, 42, 0.13), transparent 60%), var(--void); }
-.site-nav { display: flex; align-items: center; gap: 26px; padding: 16px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--hair-soft); }
+.site { min-height: 100vh; display: flex; flex-direction: column; background: var(--void); }
+.site-nav { display: flex; align-items: center; gap: 26px; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line-soft); }
 .site-nav .wordmark { font-size: 18px; }
-.site-nav nav { display: flex; gap: 22px; margin-left: auto; font-family: var(--font-title); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; }
-.site-nav nav a { color: var(--muted); }
-.site-nav nav a.on, .site-nav nav a:hover { color: var(--gold-bright); }
-.site-main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(18px, 3vw, 36px) clamp(16px, 4vw, 40px) 60px; }
-.site-foot { padding: 18px; text-align: center; font-size: 13px; color: var(--faint); border-top: 1px solid var(--hair-soft); }
+.site-nav .wordmark:hover { text-decoration: none; color: var(--gold-bright); }
+.site-nav nav { display: flex; gap: 6px; margin-left: auto; font-size: 16px; font-weight: 700; }
+.site-nav nav a { color: var(--muted); padding: 8px 12px; border-radius: var(--r-sm); }
+.site-nav nav a:hover { color: var(--cream); background: var(--ember); text-decoration: none; }
+.site-nav nav a.on { color: var(--gold-bright); }
+.site-main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 40px) 64px; }
+.site-foot { padding: 18px; text-align: center; font-size: 14px; color: var(--faint); border-top: 1px solid var(--line-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 @media (max-width: 560px) {
-  .site-nav { gap: 12px; padding: 12px 16px; }
-  .site-nav .wordmark { font-size: 14px; letter-spacing: 0.12em; white-space: nowrap; }
-  .site-nav nav { gap: 13px; font-size: 10.5px; letter-spacing: 0.12em; }
+  .site-nav { gap: 8px; padding: 10px 12px; flex-wrap: wrap; }
+  .site-nav .wordmark { font-size: 15px; letter-spacing: 0.08em; white-space: nowrap; }
+  .site-nav nav { gap: 0; font-size: 15px; margin-left: auto; }
+  .site-nav nav a { padding: 8px 7px; }
 }

@@ -33,7 +33,8 @@ export function Home() {
         <div class="home-hero">
           <h1 class="wordmark home-mark">The Divide</h1>
           <p class="home-lede">A game of divine ambition and hidden loyalties</p>
-          <p class="home-sub">A card game for 3 to 6 players</p>
+          <p class="home-how">Everyone secretly holds a mix of Light and Dark. Each Day you either push the shared Altar toward a side, or build your own Choir. You never quite know who is on your side.</p>
+          <p class="home-sub">3 or 4 players · 7 Days · 25 to 35 minutes</p>
           <div class="home-fan" aria-hidden="true">
             <Card id="host-uriel" w={190} zoom={false} />
             <Card id="celestial-the-eclipse" w={206} zoom={false} />
@@ -66,7 +67,7 @@ export function Home() {
           )}
           {error && <p class="error">{error}</p>}
           {name && <PlayerCode name={name} />}
-          <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes →</b></Link>
+          <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes</b></Link>
         </div>
         <div class="home-links">
           <Link href="/cards" class="home-link panel"><b>Cards</b><span>Every card with its current text.</span></Link>

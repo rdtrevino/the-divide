@@ -1,5 +1,6 @@
 // The end of the game: who won, and how the Glory came out.
 import type { GameView } from '@divide/engine';
+import { SideMark } from '../components/Marks';
 import type { RoomPublic } from '@divide/protocol';
 import { Card } from '../components/Card';
 import { Link } from '../lib/router';
@@ -23,11 +24,11 @@ export function Results(p: { view: GameView; room: RoomPublic; isHost: boolean; 
               const won = res.winners.includes(r.seat);
               return (
                 <tr class={won ? 'won' : ''}>
-                  <td class="num">{won ? '★' : i + 1}</td>
+                  <td class="num">{won ? 'Won' : i + 1}</td>
                   <td><span class="pp-dot" style={{ '--seat': seatColor(r.seat) } as any} />{pl.name}{pl.isBot && <span class="pp-badge">bot</span>}</td>
                   {advanced && <td><Card id={pl.celestial} w={34} compact /></td>}
                   <td class="r num">{r.before}</td>
-                  <td class="r num" title={`${r.tokens.light} Light × ${res.daysWon.light} + ${r.tokens.dark} Dark × ${res.daysWon.dark}`}><span class="light">☀{r.tokens.light}</span> <span class="dark">☾{r.tokens.dark}</span> +{r.fromTokens}</td>
+                  <td class="r num" title={`${r.tokens.light} Light × ${res.daysWon.light} + ${r.tokens.dark} Dark × ${res.daysWon.dark}`}><span class="light"><SideMark side="light" />{r.tokens.light}</span> <span class="dark"><SideMark side="dark" />{r.tokens.dark}</span> +{r.fromTokens}</td>
                   <td class="r num big">{r.glory}</td>
                 </tr>
               );

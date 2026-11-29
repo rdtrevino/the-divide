@@ -2,6 +2,7 @@
 import { setTide, type GameView } from '@divide/engine';
 import { useContext, useState } from 'preact/hooks';
 import { Card } from '../components/Card';
+import { Measure, Token } from '../components/Marks';
 import { textOf } from '../lib/cards';
 import { altarNote } from './bits';
 import { PickCtx } from './pick';
@@ -32,14 +33,14 @@ export function Center(p: { view: GameView }) {
       </div>}
 
       <div class="altar">
-        <div class="zone-label">
-          The Altar
-          <span class="tally">
-            <span class="light" data-tip="Light from the face-up cards on the Altar">Light {tally.light}</span>
-            <span class="dark" data-tip="Dark from the face-up cards on the Altar">Dark {tally.dark}</span>
-            {hidden > 0 && <span class="hid" data-tip="Facedown cards count toward the Tide, but no one sees them until the Evening">{hidden} facedown</span>}
-            {view.altarTokens.length > 0 && <span class="hid" data-tip="Each allegiance token counts 2 for its color. No one sees which until the Evening">{view.altarTokens.length} token{view.altarTokens.length > 1 ? 's' : ''}</span>}
+        <div class="altar-head">
+          <h2 class="altar-title">The Altar</h2>
+          <span class="altar-sub muted">
+            {shown.length} face up{hidden > 0 ? `, ${hidden} facedown` : ''}{view.altarTokens.length > 0 ? `, ${view.altarTokens.length} token${view.altarTokens.length > 1 ? 's' : ''}` : ''}
           </span>
+          <div class="altar-measure" data-tip="Light and Dark from the face-up cards. Facedown cards and tokens count too, but no one sees them until the Evening (a token counts 2)">
+            <Measure light={tally.light} dark={tally.dark} hidden={hidden + view.altarTokens.length * 2} />
+          </div>
         </div>
         <div class="altar-row">
           {view.altar.map((a, i) => {
@@ -74,7 +75,7 @@ export function Center(p: { view: GameView }) {
             );
           })}
           {view.altarTokens.map((t) => (
-            <span class={`altar-tok ${t.side ?? 'hidden'}`} style={{ '--seat': `var(--seat-${t.by % 4})` } as any} data-tip={t.side ? `Your ${t.side === 'light' ? 'Light' : 'Dark'} token: it counts 2` : `An allegiance token Offered by ${view.players[t.by]?.name}: it counts 2 for its color`}>◆</span>
+            <Token side={t.side ?? null} class="altar-tok" title={t.side ? `Your ${t.side === 'light' ? 'Light' : 'Dark'} token: it counts 2` : `An allegiance token Offered by ${view.players[t.by]?.name}: it counts 2 for its color`} />
           ))}
           {!view.altar.length && !view.altarTokens.length && <span class="muted altar-empty">The Altar is empty</span>}
         </div>

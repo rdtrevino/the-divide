@@ -5,14 +5,14 @@
 // a card you peeked at) are shown as small cards.
 import type { Decision, GameView, LogEntry, Option } from '@divide/engine';
 import { Card } from '../components/Card';
+import { ActionIcon, SideMark } from '../components/Marks';
 import { HOST, nameOf } from '../lib/cards';
 import { Countdown, listNames } from './bits';
 import type { Waiting } from './Players';
 import { isButton, type Pick } from './pick';
 
-const ACTION_ICON: Record<string, string> = { offer: '✦', gather: '❖', exalt: '▲' };
 const ACTIONS = ['offer', 'gather', 'exalt'] as const;
-const ACTION_LABEL: Record<string, string> = { offer: 'Offer: play a card to the Altar and gain 1 Glory', gather: 'Gather: take a card from the Altar into your Choir', exalt: 'Exalt: play a card from your hand into your Choir' };
+const ACTION_LABEL: Record<string, string> = { offer: 'Offer: play a card or a token facedown onto the Altar', gather: 'Gather: take a card from the Altar into your Choir', exalt: 'Exalt: play a card from your hand into your Choir' };
 
 /** Why an action is not offered to you right now, from what your seat can see. */
 function whyNot(view: GameView, seat: number, id: string): string {
@@ -115,7 +115,7 @@ export function Prompt(p: {
               const [title, ...rest] = (o?.label ?? ACTION_LABEL[id]).split(': ');
               return (
                 <button class={`action-btn${o ? '' : ' unavailable'}`} disabled={p.busy || !o} onClick={o ? () => pick.choose(o.id) : undefined}>
-                  <span class="action-icon">{ACTION_ICON[id]}</span>
+                  <ActionIcon action={id} />
                   <span><b>{title}</b><small>{o ? rest.join(': ') : whyNot(view, d.seat, id)}</small></span>
                 </button>
               );
@@ -134,7 +134,7 @@ export function Prompt(p: {
                     onClick={() => pick.choose(o.id)}
                     onDblClick={() => pick.choose(o.id, true)}
                   >
-                    <i class={`adot ${align ?? (o.card ? 'none' : 'hidden')}`} />
+                    {align === 'light' || align === 'dark' ? <SideMark side={align} class="adot" /> : <i class={`adot ${o.card ? 'none' : 'hidden'}`} />}
                     <b>{t.name}</b>
                     {t.where && <small>{t.where}</small>}
                   </button>

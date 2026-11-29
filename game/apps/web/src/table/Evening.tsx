@@ -1,6 +1,7 @@
 // The Evening, shown after the fact. The server resolves the reveal, the Tide and the Reaping in one
 // step, so this panel replays that Day's Altar and results from the log the engine wrote.
 import type { GameView, LogEntry } from '@divide/engine';
+import { Measure, SideMark, Token } from '../components/Marks';
 import { useEffect } from 'preact/hooks';
 import { Card } from '../components/Card';
 import { nameOf } from '../lib/cards';
@@ -31,25 +32,17 @@ export function Evening(p: { day: number; log: LogEntry[]; view: GameView; onClo
   const before = lines.slice(start + 1, lines.indexOf(tideEntry)).filter((e) => !QUIET.has(e.kind));
   const after = lines.slice(lines.indexOf(tideEntry) + 1).filter((e) => !QUIET.has(e.kind) && e.kind !== 'end' && e.kind !== 'bonus');
   const { tide } = data;
-  const total = Math.max(1, tide.light + tide.dark);
   return (
     <div class="evening" role="dialog" aria-label={`Evening of Day ${p.day}`}>
       <div class="evening-in panel">
         <div class="evening-head">
           <div class="eyebrow">Evening of Day {p.day}{data.event ? ` · ${nameOf(data.event)}` : ''}</div>
-          <h2 class={`verdict ${tide.dir}`}>{tide.dir === 'neutral' ? 'Neutral: no one wins the Day' : `${DIR_LABEL[tide.dir]} wins the Day by ${tide.margin}${tide.void ? ' (Purgatory: it counts for neither side)' : ''}`}</h2>
+          <h2 class={`verdict ${tide.dir}`}><SideMark side={tide.dir as 'light' | 'dark' | 'neutral'} />{tide.dir === 'neutral' ? 'Neutral: no one wins the Day' : `${DIR_LABEL[tide.dir]} wins the Day by ${tide.margin}${tide.void ? ' (Purgatory: it counts for neither side)' : ''}`}</h2>
         </div>
-        <div class="scale">
-          <span class="scale-n light num">{tide.light}<small>Light</small></span>
-          <div class="scale-bar">
-            <i class="light" style={{ width: `${(tide.light / total) * 100}%` }} />
-            <i class="dark" style={{ width: `${(tide.dark / total) * 100}%` }} />
-          </div>
-          <span class="scale-n dark num">{tide.dark}<small>Dark</small></span>
-        </div>
+        <Measure class="evening-measure" light={tide.light} dark={tide.dark} />
         <div class="evening-altar">
           {data.altar.map((a) => <Card id={a.id} w="var(--cw-evening)" compact owner={a.offeredBy} tag={a.kind === 'seed' ? 'Creation' : a.kind === 'relic' ? 'Eternity' : undefined} note={altarNote(a.kind, a.offeredBy !== null ? p.view.players[a.offeredBy]?.name ?? null : null)} />)}
-          {(['light', 'dark'] as const).flatMap((k) => Array.from({ length: data.tokens?.[k] ?? 0 }, () => <span class={`altar-tok ${k}`} data-tip={`A ${DIR_LABEL[k]} token: it counted 2`}>◆</span>))}
+          {(['light', 'dark'] as const).flatMap((k) => Array.from({ length: data.tokens?.[k] ?? 0 }, () => <Token side={k} class="altar-tok" title={`A ${DIR_LABEL[k]} token: it counted 2`} />))}
           {!data.altar.length && !(data.tokens?.light || data.tokens?.dark) && <span class="muted">The Altar was empty.</span>}
         </div>
         <div class="evening-cols">
