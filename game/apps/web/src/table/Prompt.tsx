@@ -97,8 +97,10 @@ export function Prompt(p: {
   return (
     <div class={`prompt yours${p.busy ? ' busy' : ''}`}>
       <div class="prompt-top">
-        <span class="prompt-text">{d.prompt}</span>
-        {cardOpts.length > 0 && <span class="prompt-hint">{single ? 'Click a glowing card, or a name below, then confirm.' : `Choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`}.`}</span>}
+        <span class="prompt-say" title={d.prompt}>
+          <span class="prompt-text">{d.prompt}</span>
+          {cardOpts.length > 0 && <span class="prompt-hint">{single ? 'Click a glowing card, or a name below, then confirm.' : `Choose ${d.min === d.max ? d.min : `${d.min} to ${d.max}`}.`}</span>}
+        </span>
         {p.more > 0 && <span class="prompt-more">+{p.more} more to answer</span>}
         {mine?.deadline && <Countdown deadline={mine.deadline} skew={p.skew} />}
       </div>

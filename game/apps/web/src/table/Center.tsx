@@ -5,10 +5,12 @@ import { Card } from '../components/Card';
 import { Measure, Token } from '../components/Marks';
 import { textOf } from '../lib/cards';
 import { altarNote } from './bits';
+import { EveningCards, EveningStory, Verdict, type EveningInfo } from './Evening';
 import { PickCtx } from './pick';
 
-export function Center(p: { view: GameView }) {
-  const { view } = p;
+/** `evening`: the last Evening, shown on the Altar until the next Day's First Fruits land on it. */
+export function Center(p: { view: GameView; evening?: EveningInfo | null }) {
+  const { view, evening: ev } = p;
   const pick = useContext(PickCtx);
   const [showDiscard, setShowDiscard] = useState(false);
   const shown = view.altar.filter((a) => !a.facedown && a.id);
@@ -32,53 +34,70 @@ export function Center(p: { view: GameView }) {
         )}
       </div>}
 
-      <div class="altar">
-        <div class="altar-head">
-          <h2 class="altar-title">The Altar</h2>
-          <span class="altar-sub muted">
-            {shown.length} face up{hidden > 0 ? `, ${hidden} facedown` : ''}{view.altarTokens.length > 0 ? `, ${view.altarTokens.length} token${view.altarTokens.length > 1 ? 's' : ''}` : ''}
-          </span>
-          <div class="altar-measure" data-tip="Light and Dark from the face-up cards. Facedown cards and tokens count too, but no one sees them until the Evening (a token counts 2)">
-            <Measure light={tally.light} dark={tally.dark} hidden={hidden + view.altarTokens.length * 2} />
-          </div>
-        </div>
-        <div class="altar-row">
-          {view.altar.map((a, i) => {
-            let key = a.id;
-            if (!key) {
-              const who = a.offeredBy === null ? 'seed' : String(a.offeredBy);
-              const n = unknown.get(who) ?? 0;
-              unknown.set(who, n + 1);
-              key = `altar-fd-${who}-${n}`;
-            }
-            const opt = pick.altar.get(i) ?? (a.id ? pick.card.get(a.id) : undefined);
-            const tag = a.facedown && a.id ? 'Facedown' : a.sanctuary !== undefined ? 'Sanctuary' : a.kind === 'seed' ? 'Creation' : a.kind === 'relic' ? 'Eternity' : undefined;
-            const who = a.offeredBy !== null ? view.players[a.offeredBy]?.name : null;
-            return (
-              <Card
-                key={key}
-                id={a.id}
-                w="var(--cw-altar)"
-                compact
-                hiddenOwn={a.facedown && !!a.id}
-                owner={a.offeredBy}
-                tag={tag}
-                tagCool={tag === 'Sanctuary'}
-                flip={key}
-                flipFrom={a.offeredBy !== null ? `#hand-${a.offeredBy}` : '#deck'}
-                selectable={!!opt}
-                selected={!!opt && pick.selected.has(opt)}
-                onClick={opt ? () => pick.choose(opt) : undefined}
-                onDblClick={opt ? () => pick.choose(opt, true) : undefined}
-                note={a.facedown && a.id ? (a.offeredBy === view.you ? 'Facedown: only you know this card until the Evening.' : 'You have seen this facedown card. The table has not.') : altarNote(a.kind, who)}
-              />
-            );
-          })}
-          {view.altarTokens.map((t) => (
-            <Token side={t.side ?? null} class="altar-tok" title={t.side ? `Your ${t.side === 'light' ? 'Light' : 'Dark'} token: it counts 2` : `An allegiance token Offered by ${view.players[t.by]?.name}: it counts 2 for its color`} />
-          ))}
-          {!view.altar.length && !view.altarTokens.length && <span class="muted altar-empty">The Altar is empty</span>}
-        </div>
+      <div class={`altar${ev ? ' evening' : ''}`}>
+        {ev ? (
+          <>
+            <div class="altar-head">
+              <h2 class="altar-title">The Altar</h2>
+              <span class="altar-sub muted">revealed in the Evening</span>
+              <Verdict ev={ev} />
+              <div class="altar-measure"><Measure light={ev.data.tide.light} dark={ev.data.tide.dark} /></div>
+            </div>
+            <div class="altar-body">
+              <div class="altar-row"><EveningCards ev={ev} view={view} /></div>
+              <EveningStory ev={ev} />
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="altar-head">
+              <h2 class="altar-title">The Altar</h2>
+              <span class="altar-sub muted">
+                {shown.length} face up{hidden > 0 ? `, ${hidden} facedown` : ''}{view.altarTokens.length > 0 ? `, ${view.altarTokens.length} token${view.altarTokens.length > 1 ? 's' : ''}` : ''}
+              </span>
+              <div class="altar-measure" data-tip="Light and Dark from the face-up cards. Facedown cards and tokens count too, but no one sees them until the Evening (a token counts 2)">
+                <Measure light={tally.light} dark={tally.dark} hidden={hidden + view.altarTokens.length * 2} />
+              </div>
+            </div>
+            <div class="altar-body"><div class="altar-row">
+              {view.altar.map((a, i) => {
+                let key = a.id;
+                if (!key) {
+                  const who = a.offeredBy === null ? 'seed' : String(a.offeredBy);
+                  const n = unknown.get(who) ?? 0;
+                  unknown.set(who, n + 1);
+                  key = `altar-fd-${who}-${n}`;
+                }
+                const opt = pick.altar.get(i) ?? (a.id ? pick.card.get(a.id) : undefined);
+                const tag = a.facedown && a.id ? 'Facedown' : a.sanctuary !== undefined ? 'Sanctuary' : a.kind === 'seed' ? 'Creation' : a.kind === 'relic' ? 'Eternity' : undefined;
+                const who = a.offeredBy !== null ? view.players[a.offeredBy]?.name : null;
+                return (
+                  <Card
+                    key={key}
+                    id={a.id}
+                    w="var(--cw-altar)"
+                    compact
+                    hiddenOwn={a.facedown && !!a.id}
+                    owner={a.offeredBy}
+                    tag={tag}
+                    tagCool={tag === 'Sanctuary'}
+                    flip={key}
+                    flipFrom={a.offeredBy !== null ? `#hand-${a.offeredBy}` : '#deck'}
+                    selectable={!!opt}
+                    selected={!!opt && pick.selected.has(opt)}
+                    onClick={opt ? () => pick.choose(opt) : undefined}
+                    onDblClick={opt ? () => pick.choose(opt, true) : undefined}
+                    note={a.facedown && a.id ? (a.offeredBy === view.you ? 'Facedown: only you know this card until the Evening.' : 'You have seen this facedown card. The table has not.') : altarNote(a.kind, who)}
+                  />
+                );
+              })}
+              {view.altarTokens.map((t) => (
+                <Token side={t.side ?? null} class="altar-tok" title={t.side ? `Your ${t.side === 'light' ? 'Light' : 'Dark'} token: it counts 2` : `An allegiance token Offered by ${view.players[t.by]?.name}: it counts 2 for its color`} />
+              ))}
+              {!view.altar.length && !view.altarTokens.length && <span class="muted altar-empty">The Altar is empty</span>}
+            </div></div>
+          </>
+        )}
       </div>
 
       <div class="piles">

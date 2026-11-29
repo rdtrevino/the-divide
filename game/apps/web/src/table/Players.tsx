@@ -3,7 +3,7 @@
 // and below them, so the whole table fits on one screen.
 import { CHOIR_LIMIT, type GameView } from '@divide/engine';
 import { SideMark, Token } from '../components/Marks';
-import { useContext } from 'preact/hooks';
+import { useContext, useState } from 'preact/hooks';
 import { Card } from '../components/Card';
 import { Countdown, choirTag, colorsTip, seatColor, statusNotes } from './bits';
 import { PickCtx } from './pick';
@@ -88,11 +88,13 @@ export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting
   const opt = pick.seat.get(p.seat);
   const active = p.view.active === p.seat && p.view.phase === 'noon';
   const winner = p.view.result?.winners.includes(p.seat);
+  // On a phone the panels are a compact strip; a tap opens one to show its cards.
+  const [open, setOpen] = useState(false);
   return (
     <div
-      class={`pp${active ? ' active' : ''}${opt ? ' pickable' : ''}${winner ? ' winner' : ''}`}
+      class={`pp${active ? ' active' : ''}${opt ? ' pickable' : ''}${winner ? ' winner' : ''}${open ? ' open' : ''}`}
       style={{ '--seat': seatColor(p.seat) } as any}
-      onClick={opt ? () => pick.choose(opt) : undefined}
+      onClick={opt ? () => pick.choose(opt) : () => setOpen(!open)}
     >
       <div class="pp-info">
         <div class="pp-name-row"><span class="pp-dot" /><span class="pp-name">{pl.name}</span></div>
