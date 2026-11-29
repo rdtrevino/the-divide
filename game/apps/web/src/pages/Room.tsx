@@ -73,7 +73,7 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
     <Site>
       <div class="lobby">
         <div class="lobby-main panel pad">
-          <h1 class="h-display">Gather the table</h1>
+          <h1 class="h-display">Set up your table</h1>
           <p class="subhead">Table {room.code}{room.gameNumber > 0 ? ` · game ${room.gameNumber + 1}` : ''}</p>
           {room.notice && <div class="banner warn">{room.notice}</div>}
           {p.snap.conn !== 'open' && <div class="banner warn">Connection lost. Reconnecting…</div>}

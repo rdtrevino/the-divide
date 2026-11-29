@@ -57,7 +57,8 @@ Every card played is a choice between helping yourself and helping a side you ca
 2. **Hidden things look hidden.** Facedown Offers, secret tokens and uncertain allegiance should feel withheld, never merely absent; reads and bluffs need clear public facts to read.
 3. **One decision at a time.** The player always knows what is being asked of them now, what each choice does, and how long they have.
 4. **Teach by playing.** A new player learns from the table itself, not by leaving it.
-5. **Evidence over impressions.** Stats and records are exact, labelled with what they can and cannot show, and never mix rule versions.
+5. **Plain words, no slogans.** Site copy describes the game the way you would to someone who has never played: what it is, how many play, how long it takes. No taglines, no mood lines, no game terms (Days, Choir, Tide) before they are explained, and every claim matches what the site actually offers (owner, November 29, 2026).
+6. **Evidence over impressions.** Stats and records are exact, labelled with what they can and cannot show, and never mix rule versions.
 
 ## Accessibility & Inclusion
 

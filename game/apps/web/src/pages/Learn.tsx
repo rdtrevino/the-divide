@@ -128,7 +128,7 @@ const ACTIONS: Record<ActionKey, { title: string; icon: string; badge: string; t
       'It earns you nothing directly. It pushes the Day toward a side, and everyone who holds that side gains.',
       'Nobody sees what you Offered until the Evening, and anyone who acts after you can still Gather it away.',
     ],
-    why: 'The public good: your secret vote on who wins the Day. And no offering, no harvest: your Choir scores only on a Day you Offered.',
+    why: 'Helps every player who holds that side, you included. It is also required for scoring: your Choir scores only on a Day you Offered.',
   },
   gather: {
     title: 'Gather', icon: '❖', badge: 'Free', tone: '',
@@ -328,7 +328,7 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>Every Day is marked on the <b>Tide track</b> for the side that won it. At the end, <b>each of your tokens scores 1 for every Day its color won</b>.</p>
-        <p>Nobody is purely on one side: a Light Day pays every Light token at the table, yours and your rivals'. So the question is never only "who wins?", but "who paid for it?"</p>
+        <p>Nobody is purely on one side: a Light Day pays every Light token at the table, yours and your rivals'. Winning a Day helps whoever holds that color, whether or not they helped win it.</p>
       </>
     ),
     side: <TokenCalc />,
@@ -367,7 +367,7 @@ const STEPS: Step[] = [
           <li><b>Gather</b> a card into your Choir, or a token from the Altar: it helps you.</li>
           <li><b>Exalt</b> a card from your hand into your Choir: it helps you.</li>
         </ul>
-        <p class="muted">An Offer helps everyone who holds that side, and it is what lets your own Choir score tonight. Building helps only you. That choice, every turn, is the game.</p>
+        <p class="muted">An Offer helps everyone who holds that side, and it is what lets your own Choir score tonight. Building helps only you. Most turns come down to choosing between the two.</p>
       </>
     ),
     side: <Actions />,
@@ -387,7 +387,7 @@ const STEPS: Step[] = [
       <>
         <p>Every Choir card of the winning color scores <b>2 Glory</b>, <b>if its owner Offered today</b>: no offering, no harvest.</p>
         <p>Then any tokens left on the Altar are handed out, one at a time, to whoever holds the fewest. The Altar is cleared, hands are refilled, and a new Day begins.</p>
-        <p class="muted">An Offered token is gone from you, and may land in a rival's hand. That is its price.</p>
+        <p class="muted">An Offered token is gone from you, and may end up in a rival's hand.</p>
       </>
     ),
     side: (
@@ -408,7 +408,7 @@ const STEPS: Step[] = [
           <li><b>Every card does two jobs.</b> Its color scores on the Days that color wins; its ability earns you Glory or gets in someone's way.</li>
           <li><b>Mix or commit.</b> A Choir of one color scores big on its Days and nothing on the others; a mixed Choir scores a little every Day, and tells the table less.</li>
         </ul>
-        <p class="muted">A card in your Choir pays every Day it is there, so build early, but someone has to pay for the Days.</p>
+        <p class="muted">A card in your Choir scores every Day it is there, so cards added early earn the most. But a Choir scores only on Days you Offer, so you cannot build every turn.</p>
       </>
     ),
     side: <Timings />,
