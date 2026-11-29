@@ -27,7 +27,7 @@ Every card played is a choice between helping yourself and helping a side you ca
 - A table is a link plus a 5-letter code; anyone who opens it takes an empty seat. The host adds bots, sets 3 or 4 seats, the turn timer, and the Advanced game (Celestials and Events).
 - Each decision has a clock (90 seconds by default); missed decisions are played by a bot.
 - The game lasts 7 Days; each Day is Morning (First Fruits), Noon (one action each: Offer, Gather or Exalt), Evening (reveal, the heavier side wins the Day, Choirs score, leftover tokens are handed out). Day 7 is Judgment Day, when everyone chooses in secret.
-- The site's pages: Home, Learn (13 steps with two click-to-try demos), the table and its lobby, Cards, Rules (rulebook and quick guide), Stats, and game Replays.
+- The site's pages: Home, Learn (14 steps with two click-to-try demos), the table and its lobby, Cards, Rules (rulebook and quick guide), Stats, and game Replays.
 
 ## Capabilities and Constraints
 

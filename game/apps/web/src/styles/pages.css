@@ -14,7 +14,6 @@ section > h2.rule { font-size: 14px; margin: 34px 0 20px; }
 /* Shared bits */
 .subhead { margin: -4px 0 18px; font-size: 16px; color: var(--muted); }
 .page-head .subhead { margin: 6px 0 0; }
-.learn-count { font-size: 15px; margin-left: auto; }
 .pad { padding: clamp(18px, 3vw, 30px); }
 .narrow { max-width: 520px; margin: 6vh auto 0; }
 .center { text-align: center; }
@@ -203,116 +202,179 @@ table.stats th.r { text-align: right; }
 .prose table td:first-child { white-space: nowrap; }
 @media (max-width: 640px) { .prose table td:first-child { white-space: normal; } }
 
-/* Learn to play */
-.learn { max-width: 1180px; margin: 0 auto; }
-.learn-progress { display: flex; gap: 8px; justify-content: center; margin: 4px 0 26px; flex-wrap: wrap; }
-.lp-dot { width: 30px; height: 6px; border-radius: 3px; border: 0; padding: 0; cursor: pointer; background: rgba(246, 234, 210, 0.15); transition: background 0.2s, transform 0.2s; }
-.lp-dot.done { background: var(--gold-deep); }
-.lp-dot.on { background: var(--gold-bright); transform: scaleY(1.4); }
-.lp-dot:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-.learn-step { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 56px); align-items: center; min-height: 460px; animation: learn-in 0.35s var(--ease); }
-@keyframes learn-in { from { opacity: 0; transform: translateY(10px); } }
-.learn-text h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3.6vw, 42px); color: var(--gold); margin: 6px 0 16px; line-height: 1.15; }
-.learn-body { font-size: 19px; line-height: 1.5; }
-.learn-body p { margin: 0 0 12px; }
+/* Learn to play: the game in short steps, drawn with the table's own pieces (cards, the Altar and its measure,
+   tokens, the Tide track, the action buttons). The bar at the bottom works like the table's decision bar: while a
+   step asks you to try something, the bar is the gold; once you have, Next is. Rules are scoped under .learn where
+   they meet table.css, which loads after this file. */
+.learn { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.learn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.learn-where { display: flex; flex-direction: column; gap: 2px; }
+.learn-where h1 { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--gold); }
+.learn-where span { font-size: 15px; color: var(--muted); }
+/* The steps, drawn like the Tide track: one round space per step, numbered. */
+.learn-steps { display: flex; align-items: center; }
+.learn-pip { all: unset; box-sizing: border-box; width: 40px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.learn-pip.part { margin-left: 14px; }
+.learn-pip span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed var(--line); font-size: 13px; font-weight: 700; color: var(--faint); transition: border-color 0.15s, color 0.15s, background 0.15s; }
+.learn-pip.done span { border-style: solid; background: var(--ember-2); color: var(--muted); }
+.learn-pip:hover span { border-color: var(--gold-deep); color: var(--cream); }
+.learn-pip.on span { border: 1px solid var(--gold-bright); background: var(--ember-2); color: var(--gold-bright); }
+
+.learn-step { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 60px); align-items: center; min-height: 540px; animation: learn-in 0.3s var(--ease); }
+@keyframes learn-in { from { opacity: 0; } }
+.learn-text h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 3.1vw, 40px); color: var(--gold); margin: 0 0 18px; }
+.learn-body { font-size: 19px; line-height: 1.55; max-width: 34em; }
+.learn-body p { margin: 0 0 14px; }
+.learn-body p:last-child { margin-bottom: 0; }
+.learn-body b { color: var(--cream-bright); }
+.learn-body .muted b { color: var(--cream); }
 .learn-list { padding-left: 1.2em; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.learn-nav { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
-.learn-nav .btn { min-width: 120px; }
-.learn-side { display: flex; justify-content: center; }
-.learn-cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
-.learn-cards.small { gap: 8px; justify-content: flex-start; min-height: 120px; }
-.learn-cards.tight { gap: 6px; flex-wrap: nowrap; }
-.learn-cards.altar { padding: 10px; border: 1px solid var(--hair); border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
-.learn-fan { display: flex; align-items: flex-end; }
-.learn-fan .card:nth-child(1) { transform: rotate(-8deg) translate(26px, 12px); }
+.learn-list li::marker { color: var(--faint); }
+.learn-list + p { margin-top: 14px; }
+
+/* The picture side. Card sizes follow its width. */
+.learn-side { container-type: inline-size; min-width: 0; display: flex; justify-content: center; }
+.learn-side > * { --cw-me: min(100px, calc((100cqi - 88px) / 6)); --cw-altar: min(116px, calc((100cqi - 84px) / 5)); --cw-read: min(150px, calc((100cqi - 40px) / 3)); --cw-fan: min(160px, calc(100cqi / 3.4)); }
+.learn-demo { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
+.learn-demo.panel { padding: 16px 18px; }
+.learn-zone .zone-row { display: flex; gap: 10px; align-items: flex-end; }
+.learn-zone + .learn-zone { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.learn-note { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+.learn-note b { color: var(--cream); }
+.learn .t-light { color: var(--light); }
+.learn .t-dark { color: var(--dark-text); }
+.learn-seat { display: inline-flex; align-items: center; font-weight: 700; color: var(--cream); }
+.learn-seat .pp-dot { margin-right: 7px; }
+
+/* Demo 1: your Choir and the cards you could add. */
+.learn-choir .zone-row { padding-top: 8px; }
+.learn-choir .zone-row .card:not(.selectable) { cursor: pointer; }
+.learn-choir .zone-label .choirchip { font-size: 15px; }
+.learn-pays { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 17px; }
+.learn-pays span { display: inline-flex; align-items: center; gap: 7px; color: var(--cream); }
+.learn-pays .side-mark { width: 18px; height: 18px; }
+.learn-pays .light .side-mark, .learn-pays .light b { color: var(--light); }
+.learn-pays .dark .side-mark, .learn-pays .dark b { color: var(--dark-text); }
+.learn-pays b { font-size: 24px; line-height: 1; }
+
+/* Tokens and the Tide track. */
+.learn-toks { display: flex; flex-wrap: wrap; gap: 4px; }
+.learn-tok { all: unset; box-sizing: border-box; width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer; border-radius: var(--r-sm); transition: background 0.15s; }
+.learn-tok:hover { background: var(--ember-2); }
+.learn-tok .token, .learn-end .token { width: 36px; height: 36px; }
+.learn-tok .token .side-mark, .learn-end .token .side-mark { width: 16px; height: 16px; }
+.learn .learn-tides { display: grid; grid-template-columns: repeat(7, minmax(0, 44px)); gap: 6px; }
+.learn .learn-tides .tide-pip { width: auto; height: 44px; padding: 0; font: inherit; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.learn .learn-tides .tide-pip .side-mark { width: 20px; height: 20px; }
+.learn .learn-tides button.tide-pip:hover { border-color: var(--gold-deep); }
+.learn .learn-tides.static { grid-template-columns: repeat(7, 34px); }
+.learn .learn-tides.static .tide-pip { height: 34px; cursor: default; }
+.learn .learn-tides.static .tide-pip .side-mark { width: 17px; height: 17px; }
+.learn-sum { display: flex; align-items: center; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.learn-sum > b { font-size: 42px; line-height: 1; font-weight: 700; color: var(--gold-bright); min-width: 1.3em; }
+.learn-sum > span { font-size: 16px; color: var(--muted); }
+.learn-end .tok-row { gap: 2px; }
+
+/* The Altar, as on the table. */
+.learn .learn-altar { width: 100%; min-width: 0; max-width: none; flex: none; order: 0; }
+.learn-evening .altar-row .card.selectable:hover { transform: translateY(-4px); }
+.learn-verdict { margin: 0; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--muted); }
+.learn-verdict .side-mark { width: 0.95em; height: 0.95em; }
+.learn-verdict.light { color: var(--light); }
+.learn-verdict.dark { color: var(--dark-text); }
+.learn-evening .learn-note { text-align: center; }
+.learn-reset { align-self: center; min-height: 44px; }
+
+/* The three actions, as the decision bar draws them. */
+.learn-acts { display: flex; gap: 8px; }
+.learn .learn-acts .action-btn { font: inherit; }
+.learn .learn-acts .action-btn.on { border-color: var(--gold-bright); background: var(--ember-2); box-shadow: 0 0 0 1px var(--gold-bright); }
+.learn-act { padding-top: 12px; border-top: 1px solid var(--line-soft); animation: learn-in 0.25s var(--ease); }
+.learn-act-head { display: flex; align-items: center; gap: 10px; }
+.learn-act-head b { font-size: 19px; color: var(--cream-bright); }
+.learn-helps { font-size: 14px; font-weight: 700; color: var(--muted); background: var(--ember-2); border-radius: 4px; padding: 1px 8px; }
+.learn-act ol { margin: 10px 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 16.5px; line-height: 1.45; }
+.learn-act ol li::marker { color: var(--faint); }
+.learn-act p { margin: 0; font-size: 16px; }
+
+/* When abilities work. */
+.learn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.learn .learn-chips .chip-opt { min-height: 44px; padding: 6px 15px; font-weight: 700; }
+.learn-timing { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line-soft); animation: learn-in 0.25s var(--ease); }
+.learn-side > .learn-timings { --cw-read: min(140px, calc((100cqi - 80px) / 4.4)); }
+.learn-timing p { margin: 0 0 8px; font-size: 16.5px; line-height: 1.45; }
+.learn-cards { display: flex; gap: 12px; justify-content: center; align-items: flex-end; }
+.learn-timing .learn-cards { gap: 8px; }
+
+/* Pictures. */
+.learn-sides figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.learn-sides figcaption { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; }
+.learn-sides figcaption.light { color: var(--light); }
+.learn-sides figcaption.dark { color: var(--dark-text); }
+.learn-fan { display: flex; align-items: flex-end; justify-content: center; padding: 16px 0 24px; }
+.learn-fan .card:nth-child(1) { transform: rotate(-8deg) translate(28px, 14px); }
 .learn-fan .card:nth-child(2) { z-index: 1; }
-.learn-fan .card:nth-child(3) { transform: rotate(8deg) translate(-26px, 12px); }
-.learn-label { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--gold-soft); margin-bottom: 6px; }
-.learn-small { font-size: 15px; color: var(--muted); margin: 12px 0 0; }
-.learn-try { width: 100%; max-width: 620px; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--hair); background: linear-gradient(180deg, rgba(42, 31, 20, 0.7), rgba(26, 20, 16, 0.7)); display: flex; flex-direction: column; gap: 14px; }
-.learn-try > .eyebrow { margin-bottom: -2px; }
-.learn-pick { container-type: inline-size; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding-top: 12px; align-items: end; }
-.learn-pick .card.selected { transform: translateY(-8px); }
-@media (max-width: 600px) { .learn-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; } .learn-pick .card { --w: calc((100cqw - 16px) / 3) !important; } }
-.learn-altar { container-type: inline-size; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 12px; border: 1px solid var(--hair); border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
-.la-slot { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
-.la-slot .card { cursor: pointer; }
-.la-slot .tag { text-align: center; font-size: 11px; padding: 1px 2px; }
-@media (max-width: 600px) { .learn-altar { grid-template-columns: repeat(3, minmax(0, 1fr)); } .learn-altar .card { --w: calc((100cqw - 16px) / 3) !important; } }
-.la-slot.off { opacity: 0.28; transform: translateY(6px); filter: grayscale(0.7); }
-.learn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.learn-row .learn-label { margin: 0 6px 0 0; min-width: 130px; }
-.learn-result { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--hair); font-size: 17px; }
-.learn-result b { font-family: var(--font-ui); font-size: 22px; }
-.learn-result span { color: var(--muted); font-size: 15.5px; }
-.learn-result.light b, .learn-result.gain b { color: var(--light); }
-.learn-result.dark b { color: #b3a8f0; }
-.learn-result.loss b { color: #f0a493; }
-.learn-meter { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: center; }
-.lm-n { font-family: var(--font-ui); font-size: 26px; font-weight: 700; display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.lm-n small { font-size: 9px; margin-top: 3px; }
-.lm-n.light { color: var(--light); } .lm-n.dark { color: #b3a8f0; }
-.lm-bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); display: flex; justify-content: space-between; overflow: hidden; }
-.lm-bar i { height: 100%; transition: width 0.5s var(--ease); }
-.lm-bar i.light { background: linear-gradient(90deg, var(--gold-deep), var(--light)); }
-.lm-bar i.dark { background: linear-gradient(90deg, var(--dark), var(--dark-deep)); }
-.lm-verdict { grid-column: 1 / -1; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--neutral); }
-.lm-verdict.light { color: var(--light); } .lm-verdict.dark { color: #b3a8f0; }
-.learn-action { padding: 4px 2px; font-size: 17.5px; }
-.learn-action p { margin: 6px 0; }
-.learn-action-head { display: flex; justify-content: space-between; align-items: baseline; }
-.learn-action-head b { font-family: var(--font-ui); font-size: 20px; color: var(--gold-bright); }
-.learn-action-head { margin-bottom: 2px; }
-.learn-track { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
-.lt-row { display: grid; grid-template-columns: 50px 1fr 32px; gap: 12px; align-items: center; font-family: var(--font-ui); }
-.lt-bar { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); }
-.lt-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; animation: grow 0.9s var(--ease); }
-.lt-bar em { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--gold-bright); }
-.lt-row b { font-size: 20px; color: var(--gold-bright); text-align: right; }
-.learn-mine { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; justify-content: center; }
-.learn-morning { display: flex; flex-direction: column; gap: 16px; align-items: center; }
-.learn-callout { max-width: 420px; padding: 18px 22px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(42, 31, 20, 0.6); font-size: 18px; }
-.learn-callout p { margin: 8px 0 0; }
-.learn-done { padding: 26px; max-width: 420px; text-align: center; }
-.learn-done h3 { font-family: var(--font-display); color: var(--gold); font-size: 26px; margin: 6px 0 8px; }
-.learn-done-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.tag { font-family: var(--font-ui); font-size: 14px; font-weight: 700; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
-.tag.light { background: var(--light); color: #1a1208; } .tag.dark { background: var(--dark-deep); color: #fff; } .tag.neutral { background: #6b6256; color: #fff; }
+.learn-fan .card:nth-child(3) { transform: rotate(8deg) translate(-28px, 14px); }
+.learn-race { gap: 12px; }
+.lr-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 36px; gap: 12px; align-items: center; }
+.lr-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: var(--ember-2); }
+.lr-bar i, .lr-key i { display: block; background: var(--seat, var(--muted)); }
+.lr-bar i.tok, .lr-key i.tok { background: repeating-linear-gradient(135deg, var(--seat, var(--muted)) 0 3px, transparent 3px 6px); }
+.lr-row b { font-size: 22px; color: var(--gold-bright); text-align: right; }
+.lr-key { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 14px; color: var(--muted); }
+.lr-key span { display: inline-flex; align-items: center; gap: 7px; }
+.lr-key i { width: 22px; height: 10px; border-radius: 3px; }
+.learn .learn-you { width: 100%; max-width: 680px; flex-wrap: wrap; align-items: flex-start; }
+.learn-side > .learn-you { --cw-me: min(96px, calc((100cqi - 250px) / 4)); }
+.learn .learn-you .mine-zone.hand { flex-basis: 100%; margin-left: 0; padding-left: 0; border-left: 0; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.learn .learn-you .mine-zone.hand .zone-label { margin-bottom: 6px; }
+.learn .learn-you .mine-zone.hand .zone-row { min-width: 0; }
+.learn-reaping .result-table td { font-size: 16px; }
+.learn-reaping .result-table td b { color: var(--gold-bright); }
+.learn-ready figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.learn .learn-prompt { position: static; height: auto; margin: 0; border-radius: var(--r-lg); padding: 12px 16px 14px; pointer-events: none; }
+.learn .learn-prompt .prompt-opts { overflow: visible; }
+.learn-ready-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.learn-ready-links .btn { min-height: 44px; }
+
+/* The bar: what to do now, then Back and Next. */
+.learn-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px 20px; padding: 12px 14px 12px 20px; border-radius: var(--r-lg); border: 1px solid var(--line-soft); background: var(--night); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.learn-bar.asking { border-color: var(--gold); background: #2a2114; box-shadow: 0 0 0 1px var(--gold), 0 10px 30px rgba(0, 0, 0, 0.35); }
+.learn-ask { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--cream); }
+.learn-bar.asking .learn-ask { color: var(--cream-bright); }
+.learn-ask .muted { font-weight: 400; }
+.learn-nav { display: flex; gap: 10px; flex: none; }
+.learn-nav .btn { min-width: 120px; min-height: 46px; font-size: 16px; }
+
 @media (max-width: 900px) {
-  .learn-step { grid-template-columns: 1fr; min-height: 0; }
-  .learn-side { order: 2; }
-  .learn-nav { position: sticky; bottom: 0; padding: 10px 0; background: linear-gradient(transparent, var(--void) 30%); z-index: 3; }
-  .learn-nav .btn { flex: 1; }
+  .learn { gap: 16px; }
+  .learn-step { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 22px; align-items: start; }
+  .learn-text h2 { font-size: 28px; margin-bottom: 14px; }
   .learn-body { font-size: 17.5px; }
-  .learn-fan .card { --w: 28vw !important; }
-  .learn-cards .card { --w: 27vw !important; }
-  .learn-cards.small .card { --w: 19vw !important; }
-  .learn-cards.tight .card { --w: 22vw !important; }
-  .learn-mine > div:first-child .card { --w: 22vw !important; }
-  .learn-mine > div:last-child .card { --w: 16vw !important; }
-  .learn-morning .card.event { --w: min(250px, 80vw) !important; }
-  .learn-cards.tight { flex-wrap: wrap; }
-  .learn-try { padding: 14px; }
-  .learn-row .learn-label { min-width: 0; flex-basis: 100%; }
-  .lp-dot { width: 18px; }
-  .learn-progress { gap: 6px; margin-bottom: 18px; }
 }
-
-
-/* Learn, step 7: the three actions as an overview; the chosen one opens below. */
-.learn-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.learn-act { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 12px 8px; border-radius: 10px; border: 1px solid var(--hair); background: rgba(0, 0, 0, 0.25); transition: border-color 0.15s, background 0.15s, transform 0.15s var(--ease); }
-.learn-act:hover { border-color: var(--gold); transform: translateY(-2px); }
-.learn-act.on { border-color: var(--gold-bright); background: rgba(201, 146, 42, 0.16); box-shadow: 0 0 0 1px rgba(232, 200, 74, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45); }
-.learn-act:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
-.learn-act b { font-family: var(--font-ui); font-size: 15px; color: var(--gold-bright); }
-.la-icon { font-size: 22px; color: var(--gold); line-height: 1; }
-.la-sum { font-size: 13.5px; color: var(--muted); line-height: 1.2; }
-.la-badge { font-family: var(--font-ui); font-size: 14px; font-weight: 700; font-weight: 600; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hair); color: var(--cream); margin-top: 2px; white-space: nowrap; }
-.la-badge.gain { background: var(--light); color: #1a1208; border-color: var(--gold-bright); }
-.learn-action { animation: learn-in 0.25s var(--ease); }
-.learn-action ol { margin: 8px 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 5px; font-size: 16.5px; }
-@media (max-width: 520px) { .learn-act { padding: 10px 4px; } .la-sum { font-size: 12.5px; } .la-badge { font-size: 9.5px; padding: 2px 6px; } }
+@media (max-width: 760px) {
+  .learn-head { flex-direction: column; align-items: stretch; padding-bottom: 8px; }
+  .learn-where { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .learn-where h1 { font-size: 19px; }
+  .learn-where span { font-size: 14px; text-align: right; }
+  .learn-steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .learn-pip { width: auto; }
+  .learn-pip.part { margin-left: 0; }
+  .learn-side > * { --cw-me: calc((100cqi - 54px) / 4); --cw-altar: 66px; --cw-read: calc((100cqi - 24px) / 3); --cw-fan: 30vw; }
+  .learn-side > .learn-timings { --cw-read: calc((100cqi - 32px) / 2.4); }
+  .learn-side > .learn-you { --cw-me: calc((100cqi - 54px) / 4); }
+  .learn-demo.panel { padding: 12px; }
+  .learn-zone .zone-row.pool { flex-wrap: wrap; row-gap: 12px; }
+  .learn .learn-tides { gap: 4px; }
+  .learn .learn-acts .action-btn { min-height: 56px; }
+  .learn-timing { grid-template-columns: minmax(0, 1fr); }
+  .learn-sum > b { font-size: 34px; }
+  .lr-row { grid-template-columns: 54px minmax(0, 1fr) 30px; gap: 10px; }
+  .learn-bar { bottom: 0; margin: 0 -16px; flex-wrap: wrap; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .learn-ask { flex-basis: 100%; font-size: 16px; }
+  .learn-nav { flex: 1; }
+  .learn-nav .btn { flex: 1; min-width: 0; }
+}
 
 /* Rules contents: a thin track down the left, with the section being read lit in gold. */
 .rules-toc-list { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; }
@@ -341,21 +403,4 @@ table.stats th.r { text-align: right; }
   .gallery.events { grid-template-columns: 1fr; }
   .gallery.events .card { --w: calc(100vw - 32px) !important; }
   .replay-players { --rw: 52px; }
-}
-
-/* Learn, Building your Choir: the four timing labels, then the chosen one's cards beside its explanation. */
-.learn-actions.four { grid-template-columns: repeat(4, 1fr); }
-.learn-actions.four .learn-act b, .learn-actions.five .learn-act b { font-size: 12.5px; }
-.learn-actions.five { grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.learn-actions.five .learn-act { padding-left: 6px; padding-right: 6px; }
-.learn-timing { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
-.learn-timing .learn-cards { flex-wrap: nowrap; }
-.learn-timing p { margin: 0 0 8px; }
-.learn-body .learn-list + p { margin-top: 14px; }
-@media (max-width: 720px) {
-  .learn-actions.four { grid-template-columns: repeat(2, 1fr); }
-  .learn-actions.five { grid-template-columns: repeat(2, 1fr); }
-  .learn-actions.five .learn-act:last-child { grid-column: span 2; }
-  .learn-timing { grid-template-columns: 1fr; }
-  .learn-timing .learn-cards .card { --w: 38vw !important; }
 }
