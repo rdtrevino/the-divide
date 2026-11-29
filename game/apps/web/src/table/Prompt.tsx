@@ -51,8 +51,6 @@ function chipText(o: Option): { name: string; where?: string } {
 export function Prompt(p: {
   view: GameView;
   decision: Decision | null;
-  /** The Day whose Evening panel is open while this decision waits: the bar says so instead of asking. */
-  held?: number | null;
   more: number;
   pick: Pick;
   waiting: Waiting[];
@@ -91,16 +89,6 @@ export function Prompt(p: {
   }
 
   const mine = p.waiting.find((w) => w.seat === d.seat);
-  if (p.held != null) {
-    return (
-      <div class="prompt idle held">
-        <div class="prompt-top">
-          <span class="prompt-text">Your next choice is ready. Close the Evening of Day {p.held} to see it.</span>
-          {mine?.deadline && <Countdown deadline={mine.deadline} skew={p.skew} />}
-        </div>
-      </div>
-    );
-  }
   const single = d.min === 1 && d.max === 1;
   const sel = [...pick.selected];
   const cardOpts = d.options.filter((o) => !isButton(d, o.id));

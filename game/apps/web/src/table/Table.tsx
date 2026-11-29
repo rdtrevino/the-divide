@@ -8,7 +8,7 @@ import { Link } from '../lib/router';
 import type { RoomSnap } from '../lib/room';
 import { TideTrack } from './bits';
 import { Center } from './Center';
-import { Evening } from './Evening';
+import { eveningInfo } from './Evening';
 import { MyArea, PlayerPanel } from './Players';
 import { PickCtx, isButton, mapOptions, type Pick } from './pick';
 import { Prompt } from './Prompt';
@@ -73,20 +73,25 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
   };
 
   // ---------------------------------------------------------------- what just happened
-  // The Evening summary opens when a Tide is set; the bar shows the latest happenings while you wait.
+  // When a Tide is set, the Altar shows that Evening's revealed cards and results until the next Day's
+  // First Fruits land on it. The bar shows the latest happenings while you wait.
   const [evening, setEvening] = useState<number | null>(null);
-  const [showResult, setShowResult] = useState(true);
   useEffect(() => {
     const tide = snap.fresh.find((e) => e.kind === 'tide');
-    if (tide) { setEvening(tide.day); setShowResult(true); }
+    if (tide) setEvening(tide.day);
   }, [snap.fresh]);
-  const [deferred, setDeferred] = useState<number | null>(null);
+  // (A card kept on the Altar for another Day, like Eternity, does not end it: only the First Fruits do.)
+  const nextDayBegun = evening !== null && snap.log.some((e) => e.kind === 'fruits' && e.day > evening);
+  useEffect(() => { if (nextDayBegun) setEvening(null); }, [nextDayBegun]);
+  const ev = evening !== null && !nextDayBegun ? eveningInfo(evening, snap.log, view) : null;
+  // At the end, the last Evening shows on the Altar for a moment before the result opens.
+  const [showResult, setShowResult] = useState(view.phase === 'ended');
+  const [resultClosed, setResultClosed] = useState(false);
   useEffect(() => {
-    if (evening !== null && decision && view.day === evening && view.phase !== 'ended') { setDeferred(evening); setEvening(null); }
-  }, [evening, decision?.id]);
-  useEffect(() => {
-    if (deferred !== null && (view.day > deferred || view.phase === 'ended')) { setEvening(deferred); setDeferred(null); }
-  }, [deferred, view.day, view.phase]);
+    if (view.phase !== 'ended') { setShowResult(false); setResultClosed(false); return; }
+    const t = setTimeout(() => setShowResult(true), 3500);
+    return () => clearTimeout(t);
+  }, [view.phase]);
   const recent = useMemo(() => snap.log.filter((e) => !HERALD_SKIP.has(e.kind)).slice(-2), [snap.log]);
 
   const [copied, setCopied] = useState(false);
@@ -108,8 +113,6 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
   // While you are choosing, cards you can choose glow and the rest of the board dims.
   const choosing = !!decision && (maps.card.size > 0 || maps.altar.size > 0 || !!maps.deck || maps.seat.size > 0);
   const oppNeeded = order.some((s) => { const pl = view.players[s]; return (!!pl.celestial && maps.card.has(pl.celestial)) || pl.choir.some((c) => !!c.id && maps.card.has(c.id)); });
-  // One ask at a time: while the Evening panel is open, a question from the next Day waits in the bar (its clock still shows).
-  const held = evening !== null && !!decision && (view.day > evening || ended);
 
   return (
     <PickCtx.Provider value={pick}>
@@ -147,15 +150,13 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
                   <PlayerPanel key={seat} view={view} seat={seat} waiting={waitingOf(seat)} anyWaiting={state.waiting.length > 0} skew={snap.skew} connected={state.room.seats[seat]?.connected ?? true} away={state.room.seats[seat]?.away ?? false} />
                 ))}
               </div>
-              <Center view={view} />
+              <Center view={view} evening={ev} />
               {me !== null && <MyArea view={view} seat={me} />}
             </div>
-            {evening !== null && <Evening day={evening} log={snap.log} view={view} onClose={() => setEvening(null)} />}
           </div>
           <Prompt
             view={view}
             decision={decision}
-            held={held ? evening : null}
             more={Math.max(0, view.decisions.length - 1)}
             pick={pick}
             waiting={state.waiting}
@@ -174,8 +175,8 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
           <Chat chat={snap.chat} onSend={(text) => send({ t: 'chat', text })} />
         </aside>
 
-        {ended && evening === null && showResult && <Results view={view} room={state.room} isHost={state.you.isHost} onAgain={() => send({ t: 'again' })} onClose={() => setShowResult(false)} />}
-        {ended && !showResult && <button class="btn primary result-reopen" onClick={() => setShowResult(true)}>Show the result</button>}
+        {ended && showResult && <Results view={view} room={state.room} isHost={state.you.isHost} onAgain={() => send({ t: 'again' })} onClose={() => { setShowResult(false); setResultClosed(true); }} />}
+        {ended && resultClosed && !showResult && <button class="btn primary result-reopen" onClick={() => setShowResult(true)}>Show the result</button>}
         {snap.error && <div class="toast" key={snap.error.n}>{snap.error.message}</div>}
       </div>
     </PickCtx.Provider>

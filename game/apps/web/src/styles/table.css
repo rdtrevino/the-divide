@@ -69,7 +69,6 @@
   --cw-altar: var(--u); /* the Altar's cards are never smaller than yours unless its row is full (see .altar-row > *) */
   --cw-event: calc(var(--u) * 1.3);
   --cw-pile: calc(var(--u) * 0.48);
-  --cw-evening: max(72px, calc(var(--u) * 0.62));
   --cw-reveal: 46px;
   grid-row: 2; grid-column: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 12px;
 }
@@ -159,6 +158,19 @@
 .altar-row > * { --cw-altar-fit: min(var(--cw-altar) * 1.35, 100cqh / 1.4, calc((100cqi - (var(--n, 1) - 1) * 10px) / var(--n, 1))); }
 .altar-row > .altar-tok { width: calc(var(--cw-altar-fit) * 0.42); height: calc(var(--cw-altar-fit) * 0.42); }
 .altar-empty { font-size: 16px; }
+/* The Evening on the Altar: the revealed cards deal in, the verdict sits in the head, and what happened is
+   a column beside the cards that scrolls inside the Altar's own height. Nothing to dismiss: it stays until
+   the next Day's First Fruits land, and the decision bar stays the only thing that asks. */
+.altar-body { flex: 1; display: flex; gap: 18px; min-height: 0; }
+.altar-head .verdict { font-size: 22px; margin: 0; }
+.altar.evening .altar-row .card { animation: deal 0.5s var(--ease) backwards; }
+.altar.evening .altar-row .card:nth-child(2) { animation-delay: 0.06s; } .altar.evening .altar-row .card:nth-child(3) { animation-delay: 0.12s; } .altar.evening .altar-row .card:nth-child(4) { animation-delay: 0.18s; }
+.altar.evening .altar-row .card:nth-child(5) { animation-delay: 0.24s; } .altar.evening .altar-row .card:nth-child(n + 6) { animation-delay: 0.3s; }
+@keyframes deal { from { opacity: 0; transform: translateY(14px) rotateY(70deg); } }
+.altar-story { flex: 0 0 clamp(220px, 30%, 380px); position: relative; border-left: 1px solid var(--line-soft); }
+.altar-story-in { position: absolute; inset: 0; overflow-y: auto; padding: 0 4px 0 16px; scrollbar-width: thin; }
+.ev-head { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 10px; }
+.ev-head:first-child { margin-top: 0; }
 
 /* The shared measure: Light, hidden, Dark. */
 .measure { display: flex; flex-direction: column; gap: 5px; }
@@ -286,32 +298,19 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .modal-cards { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; padding: 8px 4px 4px; }
 
-/* Evening panel: over the board only; the decision bar below stays free. */
-.evening { position: absolute; inset: 0; z-index: 45; padding: 0; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
-.evening-in { pointer-events: auto; width: min(1060px, 100%); max-height: 100%; min-height: 0; overflow-y: auto; padding: 18px 26px 16px; background: var(--night); border-color: var(--line); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75); animation: rise 0.4s var(--ease); }
-.evening-head { text-align: center; }
-.verdict { display: block; font-family: var(--font-display); font-weight: 600; font-size: clamp(22px, 2.6vw, 32px); margin-top: 4px; color: var(--muted); }
-/* The mark sits inline with the words, so a wrapped verdict keeps it beside its first word. */
-.verdict .side-mark { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin-right: 0.35em; }
+/* The verdict, in the Altar's head while the Evening shows there. */
+.verdict { display: inline-flex; align-items: baseline; gap: 0.35em; font-family: var(--font-display); font-weight: 600; color: var(--muted); }
+.verdict .side-mark { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; align-self: center; }
 .verdict.light { color: var(--light); }
 .verdict.dark { color: var(--dark-text); }
-.evening-measure { max-width: 560px; margin: 12px auto 14px; }
-.evening-measure .measure-bar { height: 12px; }
-.evening-measure .measure-labels { font-size: 16px; }
-.evening-altar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.evening-altar .card { animation: deal 0.5s var(--ease) backwards; }
-.evening-altar .card:nth-child(2) { animation-delay: 0.06s; } .evening-altar .card:nth-child(3) { animation-delay: 0.12s; } .evening-altar .card:nth-child(4) { animation-delay: 0.18s; }
-.evening-altar .card:nth-child(5) { animation-delay: 0.24s; } .evening-altar .card:nth-child(6) { animation-delay: 0.3s; } .evening-altar .card:nth-child(n + 7) { animation-delay: 0.36s; }
-@keyframes deal { from { opacity: 0; transform: translateY(14px) rotateY(70deg); } }
-.evening-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 28px; margin-top: 16px; }
-.evening-cols .eyebrow { margin-bottom: 4px; }
-.ev-line { font-size: 16px; line-height: 1.35; padding: 2px 0; }
+.ev-line { font-size: 15px; line-height: 1.35; padding: 2px 0; }
 .ev-line.gain { color: #f1dc8c; }
 .ev-line.loss { color: #f0a493; }
-.ev-score { display: flex; align-items: center; font-size: 16px; padding: 2px 0; }
-.ev-score b { margin-left: auto; font-size: 19px; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
-/* The button that closes the Evening stays in view at the bottom of the panel, however long it is. */
-.evening-foot { display: flex; justify-content: center; margin: 12px -26px -16px; padding: 12px 0 14px; position: sticky; bottom: -16px; background: linear-gradient(transparent, var(--night) 35%); }
+/* Glory after the Evening: one wrapping line, highest first. */
+.ev-scores { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
+.ev-scores + .ev-head { margin-top: 6px; }
+.ev-score { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; }
+.ev-score b { font-size: 17px; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
 
 /* Results */
 .result-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4vw, 42px); color: var(--gold-bright); margin: 6px 0 16px; }
@@ -354,13 +353,15 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .mine-glory b { font-size: 32px; }
   .tok-label { display: none; }
   .tokchip.mine { padding: 0; border: 0; background: none; }
+  /* The Evening's story has little height here: the Reaping first (Glory is on every panel already). */
+  .ev-scores { display: none; }
 }
 /* Phones: the page scrolls (a whole table on a phone would be too small to read).
    Top bar on two lines, opponents stack, cards are sized from the width, and the decision bar stays at the bottom. */
 @media (max-width: 760px) {
   .table { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: auto 1fr; }
   .t-top { position: sticky; top: 0; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
-  .stage { --cw-me: clamp(58px, 17vw, 96px); --cw-altar: var(--cw-me); --cw-opp: clamp(40px, 11vw, 60px); --cw-event: clamp(88px, 25vw, 140px); --cw-pile: 36px; --cw-evening: clamp(64px, 13vw, 64px); --cw-reveal: 44px; padding: 10px 12px 0; gap: 10px; }
+  .stage { --cw-me: clamp(58px, 17vw, 96px); --cw-altar: var(--cw-me); --cw-opp: clamp(40px, 11vw, 60px); --cw-event: clamp(88px, 25vw, 140px); --cw-pile: 36px; --cw-reveal: 44px; padding: 10px 12px 0; gap: 10px; }
   .board-wrap { flex: none; }
   .t-mark { display: none; }
   .t-day { flex: 1; }
@@ -439,12 +440,20 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .prompt { height: auto; position: sticky; bottom: 0; z-index: 50; margin: 0 -12px; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .prompt-top { flex-wrap: nowrap; align-items: flex-start; }
   .prompt-text { flex: 1 1 auto; min-width: 0; font-size: 16px; -webkit-line-clamp: 4; }
-  .evening { position: fixed; inset: var(--top-h) 0 var(--prompt-h) 0; padding: 8px; background: var(--void); }
-  .evening-in { padding: 12px 14px; }
+  /* The Evening on a phone: the verdict on its own line, the cards in one row, the story beneath. */
+  /* Small enough that your hand stays above the bar while the Evening shows. */
+  .altar.evening { --cw-altar: clamp(40px, 11vw, 46px); }
+  .altar.evening .altar-row { min-height: 0; }
+  /* Glory is already in the opponent strip and your own facts on a phone. */
+  .ev-scores { display: none; }
+  .altar.evening .altar-sub { display: none; }
+  .altar-head .verdict { font-size: 17px; }
+  .altar-body { flex-direction: column; gap: 8px; }
+  .altar-story { flex: none; border-left: 0; border-top: 1px solid var(--line-soft); padding-top: 6px; }
+  .altar-story-in { position: static; padding: 0; max-height: 58px; overflow-y: auto; }
   .result-table { font-size: 15px; }
   .result-table th, .result-table td { padding: 7px 4px; }
   .result-table .big { font-size: 20px; }
   .result-table .pp-badge { display: none; }
   .modal { padding: 18px 16px; }
-  .evening-foot { margin: 12px -14px -12px; bottom: -12px; }
 }

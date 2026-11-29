@@ -10,12 +10,14 @@
 
 ## Next step
 - #29 Learn is done (1da5d1b, closed).
-- A blind comparison is running in a separate session ("Blind review: two table designs for The Divide"). It compares the shipped table (B, f7957c4) with an alternative that shows the Evening on the Altar itself (A, branch `claude/adoring-shannon-o9wdgn-alt-table`, 00ce63e). The owner decides what to do with its verdict.
+- The blind comparison chose A (the Evening on the Altar). The owner said go with A and port B's polish: done on this branch (see `DECISIONS.md`). Captured live at 1440x900, 1280x720 and 390x844 through several Evenings and Judgment Day; on phones the hand clears the bar during every Evening measured (8 to 18px). Not yet given a `reviewer` pass.
 - Then #30 Rules, Cards, Stats and Replay, then #31 accessibility (axe on home, lobby, table, learn, rules, cards, stats; include the site nav links, about 38px tall on phones). Close #22 when all of its sub-issues are closed.
 
 ## Known tight spots (table)
 - Phone 390x844, Judgment Day: the hand clears the sticky bar by only 1 to 2px. Any extra phone height pushes it under.
 - Phone: `.board:not(:has(.event-slot)) .t-center { margin-top: -42px }` pulls the piles up into the "Show their cards" row. The Advanced game (with an Event) keeps the two rows.
+- 1280x720: when the panels carry status notes (Flaming Sword, Anathema), the fitter scales the whole board down and the cards get small. Was the same before the Evening change.
+- 1280x720 Evening: the story column is short; the Reaping scrolls inside it.
 - Judgment Day: choosing a chip lifts nothing on the board (a hand card has two possible actions). The reviewer noted this as an observation, not a fix item.
 
 ## How to capture

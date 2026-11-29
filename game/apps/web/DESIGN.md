@@ -116,7 +116,6 @@ Card faces follow the printed deck. Every measure on a face is in `em`, and the 
 | `--cw-altar` | Altar cards (`--u`; on phones, the same as your cards). They grow into spare height, up to 1.35 × `--u`, and shrink together only when the row is full |
 | `--cw-event` | Today's Event (1.3 × `--u`) |
 | `--cw-pile` | Deck and discard (0.48 × `--u`) |
-| `--cw-evening` | Cards in the Evening panel (0.62 × `--u`, at least 72px; 64px on phones) |
 | `--cw-reveal` | Revealed cards in the bar (46px) |
 
 On phones these are set from the viewport width with `clamp()`.
@@ -133,7 +132,7 @@ On phones these are set from the viewport width with `clamp()`.
 - **Choosing.** When you are asked to pick a card, the cards you can pick are ringed and everything else steps back (dimmed). When you pick one, it lifts and scales up, and the other choices step back too. Hovering a pickable card lifts it slightly.
 - **Motion.** Cards move with one ease-out, `--ease`. Reveals flip once, then stay.
 - **One ask at a time.** The decision bar asks one question. If it is yours, the bar is gold. If someone else is deciding, it is quiet.
-- **The Evening rule.** The Evening panel covers the board only, never the bar. If your next choice arrives while the Evening panel is open, the bar does not ask yet. It says "Your next choice is ready. Close the Evening of Day N to see it." You close the panel, then the question appears. Its clock keeps running, because the server starts it when the question exists. If instead a choice belongs to the same Evening (a Reaping decision), the panel closes so the bar can ask it, and the panel reopens once the Day is over (`deferred` in `Table.tsx`).
+- **The Evening rule.** The Evening shows on the Altar itself, never in a panel. When the Tide is set, the Altar's head carries the verdict and the final Light and Dark, its row deals in the revealed cards, and a column beside them (beneath them on phones) gives the Glory standings, then what happened in the Evening and the Reaping. Nothing to dismiss: it stays until the next Day's First Fruits land (a card kept on the Altar, such as Eternity, does not end it). The decision bar stays the only thing that asks, so a next-Day question never waits behind the Evening. On phones and short desktop screens the Glory line is hidden (every panel shows Glory) and the revealed cards are small, so your hand stays above the bar. At the end of the game the last Evening shows for a moment before the result opens.
 - **Clock.** Each decision shows a countdown. It turns red and pulses when low.
 
 ## Copy
