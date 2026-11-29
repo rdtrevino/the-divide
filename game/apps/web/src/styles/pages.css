@@ -45,6 +45,7 @@ section > h2.rule { font-size: 14px; margin: 34px 0 20px; }
 .home-link b { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--gold); }
 .home-link:hover { border-color: var(--gold-deep); color: var(--cream); text-decoration: none; }
 @media (max-width: 860px) { .home { grid-template-columns: minmax(0, 1fr); } .home-links { grid-template-columns: 1fr; } .home-fan { justify-content: center; padding-left: 0; } }
+@media (max-width: 860px) { .home { row-gap: 0; } .home-play { margin-top: 24px; } .home-hero { display: contents; } .home-hero > * { grid-column: 1; } .home-fan { order: 2; margin-top: 8px; } .home-links { order: 3; } }
 @media (max-width: 560px) { .home-lede { font-size: 20px; } .home-how { font-size: 16.5px; } .home-fan .card { --w: 31vw !important; } .home-fan .card:nth-child(2) { --w: 34vw !important; } }
 
 /* Lobby */
