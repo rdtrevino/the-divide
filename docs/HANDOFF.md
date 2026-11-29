@@ -5,7 +5,7 @@
 
 ## Done so far
 - Tracker rdtrevino/the-divide#22, sub-issues #23 to #32, on branch `claude/adoring-shannon-o9wdgn`.
-- Design system, drawn marks, table, cards and home rebuilt: commit 4fb6c1c onward (`git log --oneline main..HEAD`).
+- Design system, drawn marks, table, cards and home rebuilt: commit 21d72ec onward (`git log --oneline main..HEAD`).
 - Headings first, readable small cards, phone fixes: 5a2e62d. Phone home order: 609e855.
 - A fresh finish review returned **fix**. Its mechanical items are done in the latest commit: one gold, the Day in tabular figures, labels no longer clipped or ellipsized, equal action buttons, home links, the Learn and blockquote cleanups.
 - Impeccable v4.12.0 refreshed in rdtrevino/jumpstart on its `claude/adoring-shannon-o9wdgn` branch (not merged; the kit ships on merge to main).
