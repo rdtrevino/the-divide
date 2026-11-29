@@ -112,7 +112,7 @@ export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting
         <ChoirCards view={p.view} seat={p.seat} w="var(--cw-opp)" />
         {pl.hand && (
           <div class="pp-revealed" data-tip="Their hand, revealed to the table">
-            {pl.hand.map((id) => <Card key={id} id={id} w="calc(var(--cw-opp) * 0.62)" compact flip={id} />)}
+            {pl.hand.map((id) => <Card key={id} id={id} w="max(52px, calc(var(--cw-opp) * 0.62))" compact flip={id} />)}
           </div>
         )}
       </div>

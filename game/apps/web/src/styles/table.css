@@ -119,10 +119,12 @@
 .stage[data-opp='top'] .pp { flex-direction: column; gap: 7px; padding: 8px 10px 10px; }
 .stage[data-opp='top'] .pp-info { width: 0; min-width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .stage[data-opp='top'] .pp-name-row { order: 1; flex: 0 1 auto; min-width: 0; }
-.stage[data-opp='top'] .pp-status { order: 2; min-height: 0; }
+.stage[data-opp='top'] .pp-status { order: 3; min-height: 0; }
 .stage[data-opp='top'] .pp-status:empty { display: none; }
 .stage[data-opp='top'] .pp-tags { order: 3; }
-.stage[data-opp='top'] .pp-glory { order: 4; margin-left: auto; padding-left: 6px; }
+/* Glory stays on the name row in every panel; badges and counts wrap beneath. */
+.stage[data-opp='top'] .pp-glory { order: 2; margin-left: auto; padding-left: 6px; }
+.stage[data-opp='top'] .pp-tags { order: 4; }
 .stage[data-opp='top'] .pp-glory b { font-size: 21px; }
 .stage[data-opp='top'] .pp-notes { order: 6; flex-basis: 100%; flex-direction: row; flex-wrap: wrap; }
 .stage[data-opp='top'] .pp-notes:empty { display: none; }
@@ -223,7 +225,7 @@
 .prompt-opts { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; min-height: 0; flex: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 5px 6px 7px; margin: -5px -6px -7px; }
 .prompt-opts > * { flex: none; }
 .prompt-opts .action-btn { flex: 1 1 0; }
-.prompt-opts .confirm { margin-left: auto; position: sticky; right: 0; box-shadow: -14px 0 12px 2px #2a2114; }
+.prompt-opts .confirm { margin-left: auto; position: sticky; right: 0; box-shadow: -14px 0 12px 2px #2a2114, 8px 0 0 2px #2a2114; }
 /* Solid while waiting for a choice (not faded), so the names scrolling under it never show through. */
 .prompt-opts .confirm:disabled { opacity: 1; background: var(--gold-deep); border-color: var(--gold-deep); color: rgba(29, 20, 6, 0.75); }
 .prompt-opts:has(.action-btn) { align-items: stretch; }
@@ -358,7 +360,7 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
 @media (max-width: 760px) {
   .table { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: auto 1fr; }
   .t-top { position: sticky; top: 0; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
-  .stage { --cw-me: clamp(58px, 17vw, 96px); --cw-altar: var(--cw-me); --cw-opp: clamp(40px, 11vw, 60px); --cw-event: clamp(88px, 25vw, 140px); --cw-pile: 44px; --cw-evening: clamp(64px, 13vw, 64px); --cw-reveal: 44px; padding: 10px 12px 0; gap: 10px; }
+  .stage { --cw-me: clamp(58px, 17vw, 96px); --cw-altar: var(--cw-me); --cw-opp: clamp(40px, 11vw, 60px); --cw-event: clamp(88px, 25vw, 140px); --cw-pile: 36px; --cw-evening: clamp(64px, 13vw, 64px); --cw-reveal: 44px; padding: 10px 12px 0; gap: 10px; }
   .board-wrap { flex: none; }
   .t-mark { display: none; }
   .t-day { flex: 1; }
@@ -366,7 +368,9 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .tide-pip { width: 28px; height: 28px; }
   .t-top .btn[href='/rules'] { display: none; }
   /* Opponents: one compact strip (name, Glory, counts); their cards open below on request. */
-  .opp-toggle { display: inline-flex; order: 1; align-self: flex-end; margin: -4px 0 -2px; min-height: 30px; padding: 2px 10px; }
+  /* "Show their cards" sits at the left of the row that holds the deck and discard (right), so the two take one row. */
+  .opp-toggle { display: inline-flex; order: 1; align-self: flex-start; position: relative; z-index: 2; margin: 2px 0 -2px; min-height: 30px; padding: 2px 10px; }
+  .board:not(:has(.event-slot)) .t-center { margin-top: -42px; }
   .opponents { order: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .opponents.open { display: flex; flex-direction: column; gap: 8px; }
   .t-center { order: 2; }
@@ -426,13 +430,14 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .action-btn { min-height: 48px; }
   .prompt-hint { display: none; }
   .prompt-opts { scrollbar-width: none; }
-  .altar-row { flex-wrap: wrap; container-type: normal; }
-  .altar-row > * { --cw-altar-fit: var(--cw-altar); }
+  /* One row on phones too: with five or more cards they shrink to share the width, so the hand stays above the bar. */
+  .altar-row { flex-wrap: nowrap; gap: 8px; container-type: inline-size; }
+  .altar-row > * { --cw-altar-fit: min(var(--cw-altar), calc((100cqi - (var(--n, 1) - 1) * 8px) / var(--n, 1))); }
   .mine-zone.hand .zone-label { margin-bottom: 14px; }
   .prompt { height: auto; position: sticky; bottom: 0; z-index: 50; margin: 0 -12px; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .prompt-top { flex-wrap: nowrap; align-items: flex-start; }
   .prompt-text { flex: 1 1 auto; min-width: 0; font-size: 16px; -webkit-line-clamp: 4; }
-  .evening { position: fixed; inset: var(--top-h) 0 var(--prompt-h) 0; padding: 8px; }
+  .evening { position: fixed; inset: var(--top-h) 0 var(--prompt-h) 0; padding: 8px; background: var(--void); }
   .evening-in { padding: 12px 14px; }
   .result-table { font-size: 15px; }
   .result-table th, .result-table td { padding: 7px 4px; }
