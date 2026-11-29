@@ -433,6 +433,8 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   /* One row on phones too: with five or more cards they shrink to share the width, so the hand stays above the bar. */
   .altar-row { flex-wrap: nowrap; gap: 8px; container-type: inline-size; }
   .altar-row > * { --cw-altar-fit: min(var(--cw-altar), calc((100cqi - (var(--n, 1) - 1) * 8px) / var(--n, 1))); }
+  /* No room above the phone Altar row: a chosen card grows in place instead of lifting into the Altar's counts. */
+  .altar-row .card.selected { transform: scale(1.05); }
   .mine-zone.hand .zone-label { margin-bottom: 14px; }
   .prompt { height: auto; position: sticky; bottom: 0; z-index: 50; margin: 0 -12px; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .prompt-top { flex-wrap: nowrap; align-items: flex-start; }
