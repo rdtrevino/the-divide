@@ -17,8 +17,8 @@ export function Cards() {
     <Site wide>
       <div class="page-head">
         <div>
-          <div class="eyebrow">Every card, with its current text</div>
           <h1>The Cards</h1>
+          <p class="subhead">Every card, with its current text</p>
         </div>
         <div class="chips">
           {FILTERS.map(([f, label]) => <button class={`chip${filter === f ? ' on' : ''}`} onClick={() => setFilter(f)}>{label}</button>)}

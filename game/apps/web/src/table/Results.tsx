@@ -14,8 +14,8 @@ export function Results(p: { view: GameView; room: RoomPublic; isHost: boolean; 
   return (
     <div class="overlay results">
       <div class="modal panel">
-        <div class="eyebrow">{p.view.tides.length} Days · Light won {res.daysWon.light}, Dark won {res.daysWon.dark}</div>
         <h2 class="result-title">{winners.length === 1 ? `${winners[0]} wins` : `${listNames(winners)} share the win`}</h2>
+        <p class="subhead">{p.view.tides.length} Days · Light won {res.daysWon.light}, Dark won {res.daysWon.dark}</p>
         <table class="result-table">
           <thead><tr><th /><th>Player</th>{advanced && <th>Celestial</th>}<th class="r" title="Glory from the Choir and abilities during the game">Choir</th><th class="r" title="Light and Dark tokens: each scored 1 for every Day its color won">Tokens</th><th class="r">Glory</th></tr></thead>
           <tbody>

@@ -210,6 +210,7 @@
 /* Room inside the scroll box for the focus ring, so no border is cut off. */
 .prompt-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-height: 140px; overflow-y: auto; padding: 5px 6px 7px; margin: -5px -6px -7px; }
 .prompt-opts .confirm { margin-left: auto; }
+.prompt-opts:has(.action-btn) { align-items: stretch; }
 .prompt-reveal { display: flex; gap: 5px; padding-right: 8px; margin-right: 2px; border-right: 1px solid var(--line-soft); }
 .chip-opt { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--ember); color: var(--cream); cursor: pointer; font: inherit; font-size: 15px; line-height: 1.1; transition: border-color 0.15s, background 0.15s; max-width: 100%; }
 .chip-opt:hover:not(:disabled) { border-color: var(--gold-deep); background: var(--ember-2); }
@@ -300,6 +301,7 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
 .result-table td { padding: 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 .result-table td span { display: inline-flex; align-items: center; gap: 2px; }
 .result-table .r { text-align: right; }
+.result-table td.r, .result-table td:nth-child(2) { white-space: nowrap; }
 .result-table .big { font-size: 24px; font-weight: 700; color: var(--gold-bright); }
 .result-table tr.won td { background: rgba(212, 171, 79, 0.12); }
 .result-table tr.won td:first-child { color: var(--gold-bright); font-weight: 700; }
@@ -367,5 +369,10 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .prompt-opts .confirm { flex: 1 1 100%; margin-left: 0; }
   .evening { position: fixed; inset: var(--top-h) 0 var(--prompt-h) 0; padding: 8px; }
   .evening-in { padding: 12px 14px; }
+  .result-table { font-size: 15px; }
+  .result-table th, .result-table td { padding: 7px 4px; }
+  .result-table .big { font-size: 20px; }
+  .result-table .pp-badge { display: none; }
+  .modal { padding: 18px 16px; }
   .evening-foot { margin: 12px -14px -12px; bottom: -12px; }
 }

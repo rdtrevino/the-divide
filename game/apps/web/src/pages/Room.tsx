@@ -16,8 +16,8 @@ export function Room(p: { code: string }) {
     return (
       <Site>
         <div class="narrow panel pad">
-          <div class="eyebrow">Table {p.code}</div>
           <h1 class="h-display">Join the table</h1>
+          <p class="subhead">Table {p.code}</p>
           <NameForm action="Take a seat" onDone={set} />
           <p class="muted small learn-line">New to The Divide? <a href="/learn" target="_blank" rel="noopener">Learn to play in 5 minutes</a>.</p>
         </div>
@@ -33,8 +33,8 @@ function Connected(p: { code: string; name: string; onRename: (n: string) => voi
     return (
       <Site>
         <div class="narrow panel pad">
-          <div class="eyebrow">Table {p.code}</div>
           <h1 class="h-display">Who's playing?</h1>
+          <p class="subhead">Table {p.code}</p>
           <p>This browser doesn't hold the player code for <b>{p.name}</b>. Enter it, or choose another name.</p>
           <NameForm action="Take a seat" initial={p.name} onDone={p.onRename} />
         </div>
@@ -73,8 +73,8 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
     <Site>
       <div class="lobby">
         <div class="lobby-main panel pad">
-          <div class="eyebrow">Table {room.code}{room.gameNumber > 0 ? ` · game ${room.gameNumber + 1}` : ''}</div>
           <h1 class="h-display">Gather the table</h1>
+          <p class="subhead">Table {room.code}{room.gameNumber > 0 ? ` · game ${room.gameNumber + 1}` : ''}</p>
           {room.notice && <div class="banner warn">{room.notice}</div>}
           {p.snap.conn !== 'open' && <div class="banner warn">Connection lost. Reconnecting…</div>}
           <div class="share">

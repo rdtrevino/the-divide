@@ -36,8 +36,8 @@ export function Evening(p: { day: number; log: LogEntry[]; view: GameView; onClo
     <div class="evening" role="dialog" aria-label={`Evening of Day ${p.day}`}>
       <div class="evening-in panel">
         <div class="evening-head">
-          <div class="eyebrow">Evening of Day {p.day}{data.event ? ` · ${nameOf(data.event)}` : ''}</div>
           <h2 class={`verdict ${tide.dir}`}><SideMark side={tide.dir as 'light' | 'dark' | 'neutral'} />{tide.dir === 'neutral' ? 'Neutral: no one wins the Day' : `${DIR_LABEL[tide.dir]} wins the Day by ${tide.margin}${tide.void ? ' (Purgatory: it counts for neither side)' : ''}`}</h2>
+          <p class="subhead">Evening of Day {p.day}{data.event ? ` · ${nameOf(data.event)}` : ''}</p>
         </div>
         <Measure class="evening-measure" light={tide.light} dark={tide.dark} />
         <div class="evening-altar">

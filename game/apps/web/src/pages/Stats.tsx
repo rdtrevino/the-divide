@@ -92,8 +92,8 @@ export function Stats() {
     <Site wide>
       <div class="page-head">
         <div>
-          <div class="eyebrow">From every game played on this site under the current rules{data ? ` (${data.filters.version})` : ''}</div>
           <h1>Stats</h1>
+          <p class="subhead">From every game played on this site under the current rules{data ? ` (${data.filters.version})` : ''}</p>
         </div>
         <div class="filters">
           <label>Players

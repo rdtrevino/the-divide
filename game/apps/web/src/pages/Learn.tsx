@@ -505,12 +505,12 @@ export function Learn() {
         </div>
         <div class="learn-step" key={i}>
           <div class="learn-text">
-            <div class="eyebrow">Step {i + 1} of {STEPS.length}</div>
             <h1>{s.title}</h1>
             <div class="learn-body">{s.body}</div>
             <div class="learn-nav">
               <button class="btn quiet" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
               {i < STEPS.length - 1 ? <button class="btn primary" onClick={() => go(i + 1)}>Next</button> : <Link href="/" class="btn primary">Start playing</Link>}
+              <span class="learn-count muted num">Step {i + 1} of {STEPS.length}</span>
             </div>
           </div>
           <div class="learn-side">{s.side}</div>
