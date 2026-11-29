@@ -75,7 +75,10 @@ export function Prompt(p: {
         <div class="prompt-top">
           <span class="prompt-text">
             {p.spectator && <span class="eyebrow">Watching&nbsp;&nbsp;</span>}
-            {humans.length ? `Waiting for ${listNames(humans.map((w) => view.players[w.seat].name))}` : bots.length ? `${listNames(bots.map((w) => view.players[w.seat].name))} ${bots.length > 1 ? 'are' : 'is'} choosing` : 'One moment'}
+            {[
+              humans.length ? `Waiting for ${listNames(humans.map((w) => view.players[w.seat].name))}` : '',
+              bots.length ? `${listNames(bots.map((w) => view.players[w.seat].name))} ${bots.length > 1 ? 'are' : 'is'} choosing` : '',
+            ].filter(Boolean).join('; ') || 'One moment'}
             <span class="thinking"><i /><i /><i /></span>
           </span>
           {first?.deadline && <Countdown deadline={first.deadline} skew={p.skew} />}
