@@ -460,8 +460,7 @@ const STEPS: Step[] = [
     ),
     side: (
       <div class="learn-done panel">
-        <div class="eyebrow">You're ready</div>
-        <h3>Gather a table</h3>
+        <h3>You're ready: gather a table</h3>
         <p class="muted">Start a table and send the link, or look something up in the full rules.</p>
         <div class="learn-done-actions">
           <Link href="/" class="btn primary">Start a table</Link>
