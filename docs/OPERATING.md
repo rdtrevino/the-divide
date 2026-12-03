@@ -1,6 +1,6 @@
 # Operating rules for agents
 
-Owner decision, 2026-12-03: agents ship. The Umpire (OpenBot) runs this repository's checks and the owner-lane guard
+Owner decision, 2026-12-03: agents ship. The Release Manager (OpenBot) runs this repository's checks and the owner-lane guard
 on a pull request, reviews it, and merges it when all three pass. A merge to `main` deploys.
 This file wins over any older line in this repository that says the owner merges or signs off.
 The full rules every agent follows are in `rdtrevino/jumpstart`, `openbot/team/shared/RULES.md`, section 1.
@@ -9,8 +9,8 @@ The full rules every agent follows are in `rdtrevino/jumpstart`, `openbot/team/s
 
 | Lane | What | How |
 | --- | --- | --- |
-| Ship alone | Any change that passes the checks | Open a pull request; the Umpire merges it on a pass |
-| Ship and flag | Sign-in, data access rules, migrations that only add, security headers, public URLs and API shapes, CI | Label the pull request `high-stakes`; the Umpire gives it a security pass; the brief lists it |
+| Ship alone | Any change that passes the checks | Open a pull request; the Release Manager merges it on a pass |
+| Ship and flag | Sign-in, data access rules, migrations that only add, security headers, public URLs and API shapes, CI | Label the pull request `high-stakes`; the Release Manager gives it a security pass; the brief lists it |
 | The owner's yes | Money, accounts and agreements, anything public in the owner's name, a new product, the paths in `.github/owner-paths.txt`, and migration SQL that drops or deletes data | File an issue titled `Decision: ...` labelled `needs-owner`, then stop |
 
 Rule and card changes stay the owner's creative call, as `CLAUDE.md` says (brainstorm, test with strong bots,
@@ -19,13 +19,13 @@ owner paths. Work on the online game, the simulators and the tools ships alone.
 
 ## How a pull request merges
 
-The Umpire is the only one that merges, and only when all three pass at the pull request's head commit. No
-GitHub Actions minutes are used: the checks run on the studio PC, in the Umpire's own copy of the repository.
+The Release Manager is the only one that merges, and only when all three pass at the pull request's head commit. No
+GitHub Actions minutes are used: the checks run on the studio PC, in the Release Manager's own copy of the repository.
 
 - **The guard** refuses a pull request that touches a path in `.github/owner-paths.txt` or adds migration SQL that
   drops or deletes data, unless it carries `owner-ok`. Only the owner adds that label. Never add it, and never edit
   the owner paths.
-- **The gate**, which the Umpire runs itself: `npm ci`, `npm test` and `npm run build` at the repository root, as
+- **The gate**, which the Release Manager runs itself: `npm ci`, `npm test` and `npm run build` at the repository root, as
   `.github/workflows/deploy-site.yml` runs them.
 - **The review** against the issue, `CLAUDE.md` and, for a visible change, `DESIGN.md`. Its verdict comment holds
   all three results.
@@ -42,13 +42,13 @@ becomes a decision for the owner.
 | --- | --- |
 | `goal` | The pinned issue that holds the owner's current goal for this product, copied from the vault |
 | `ready` | An issue Engineer may take now (Engineer checks every two hours) |
-| `high-stakes` | A pull request that needs the Umpire's security pass and a line in the brief |
+| `high-stakes` | A pull request that needs the Release Manager's security pass and a line in the brief |
 | `needs-owner` | A decision only the owner can make |
 | `owner-ok` | The owner's yes on a pull request in the owner's lane; only the owner adds it |
-| `fix` | The Umpire sent the pull request back to Engineer |
+| `fix` | The Release Manager sent the pull request back to Engineer |
 | `revert` | A pull request that undoes a release that broke the live site |
 
 ## Deploys and rollback
 
-`.github/workflows/deploy-site.yml` publishes the online game from `main` to https://thedivide.pages.dev. The Umpire checks the live site after each merge. If it broke, Engineer opens a revert pull request,
-which the Umpire checks and merges like any other. A revert is always in the first lane.
+`.github/workflows/deploy-site.yml` publishes the online game from `main` to https://thedivide.pages.dev. The Release Manager checks the live site after each merge. If it broke, Engineer opens a revert pull request,
+which the Release Manager checks and merges like any other. A revert is always in the first lane.
