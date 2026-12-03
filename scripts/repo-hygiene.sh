@@ -81,7 +81,7 @@ if [ "$APPLY" -eq 1 ]; then
 fi
 
 if git cat-file -e "$BASE:docs/HANDOFF.md" 2>/dev/null; then
-  echo "stale handoff: docs/HANDOFF.md is on $DEFAULT; delete it if its task is done (route skill, references/handoff.md)"
+  echo "stale handoff: docs/HANDOFF.md is on $DEFAULT; delete it if its task is done (the jumpstart:orchestrator skill's handoff rules)"
 fi
 
 url="$(git config --get remote.origin.url 2>/dev/null || true)"

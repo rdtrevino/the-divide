@@ -4,6 +4,7 @@ One line per decision, newest first: what was decided, why, and where the eviden
 
 | Date | Decision | Why | Evidence |
 |---|---|---|---|
+| 2026-12-03 | **The vendored Jumpstart kit is removed; the Jumpstart plugin is the only copy** (the five agents, `route` and `design-craft` skills, ledger hooks, `kit.lock`; kept: `ledger/` and `scripts/repo-hygiene.sh`) | Robert: one kit, not two. The vendored copy named agents and a `route` skill the plugin no longer has, so its routing block contradicted the plugin's | `.claude/`, `CLAUDE.md`, the kit's `migrate-to-plugin.sh` |
 | 2026-11-23 | **The Jumpstart routing kit is vendored into the repo** (agents, `route` and `design-craft` skills, ledger hooks, Opus lead by default; `kickoff` stays at user level) | Robert: every session should route through the kit on every surface | `.claude/kit.lock`, the routing block in `CLAUDE.md` |
 | 2026-11-19 | **V45 goes to the site** (merged to main): the rules and Learn page for testing, the learned bot in the bot seats, and the Stats page's bot column from learned-bot games | Robert: test the rules and the Learn page before adapting the cards | `design/bots.md`, `CHANGELOG.md` |
 | 2026-11-19 | **The engine keeps switches only for open questions** (Devotion, tokens each); the rejected variants' switches and the re-checked standing decisions' were removed | The repo convention: the engine plays the current rules; alternatives live in the git history | `game/packages/engine/src/rules.ts` |
