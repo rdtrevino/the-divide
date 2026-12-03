@@ -19,9 +19,3 @@ How to test: core rule variants with the engine's strong bot (`game/tools/sim/co
 Where things are: the rules in `rules/`, card data in `cards/`, standing decisions in `design/design-decisions.md`, the rework proposals and their evidence in `design/rework-proposal.md`, `design/ground-up.md` and `design/allegiance-tokens.md` and its simpler refinement `design/tide-track.md` (the current front-runner), the rework simulator in `game/tools/lab/` (see its README), the online game in `game/`.
 
 **Who merges:** `docs/OPERATING.md` (owner decision, 2026-12-03). Work on the online game and the tools ships through the required checks; rules, cards and the vision stay the owner's call.
-
-<!-- jumpstart:begin (managed by rdtrevino/jumpstart scripts/install.sh; edit there, not here) -->
-## Model routing (Jumpstart kit)
-
-Route every task with the `route` skill: the cheapest tier that does it well. A new product, or any build from an idea, starts with `/kickoff` in the Jumpstart repo, never ad hoc. A `docs/HANDOFF.md` belongs to its own repository: in a session with several repositories, follow only the handoff of the one you were asked to work in, and delete it in the commit that finishes its task. A command can do it: run it. Small and already in context: do it yourself. Many similar items to read: `extractor` (Sonnet). Well specified with a check as acceptance: `builder` (Sonnet). High blast radius (auth, data access, migrations, money, secrets, public contracts), ambiguity or a bug with no reproduction: `engineer` (Opus), then `reviewer` (Opus) for risky or large changes. Direction-setting synthesis, novel design, Opus failing twice or an irreversible decision: `sage` (Fable) with a `FABLE-JUSTIFICATION:` line. Escalate on failure signals, never by default; limits guard against waste, never against work. Spend: `python3 .claude/hooks/ledger.py report`.
-<!-- jumpstart:end -->
