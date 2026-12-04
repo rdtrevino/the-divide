@@ -56,6 +56,9 @@ const Placeholder = () => (
   </svg>
 );
 
+/** The longest word in a name: very small cards shrink the name so that word fits on one line, never split. */
+const longest = (name: string) => Math.max(...name.split(/\s+/).map((w) => w.length));
+
 export function Card(p: CardProps) {
   const style = { '--w': typeof p.w === 'number' ? `${p.w}px` : p.w } as any;
   const state = `${p.compact ? ' compact' : ''}${p.spent ? ' spent' : ''}${p.hiddenOwn ? ' hidden-own' : ''}${p.selectable ? ' selectable' : ''}${p.selected ? ' selected' : ''}${p.class ? ' ' + p.class : ''}`;
@@ -89,7 +92,7 @@ export function Card(p: CardProps) {
         <div class="card-in">
           <div class="c-head"><span class="c-num">{host.number}</span><span class="c-kind">{p.compact ? '' : alignLabel[host.alignment]}</span></div>
           <div class={`c-art${art ? '' : ' blank'}`}>{art ? <img src={art} alt="" loading="lazy" draggable={false} /> : <Placeholder />}</div>
-          <div class={`c-name${host.name.length > 9 ? ' long' : ''}`}><span>{host.name}</span></div>
+          <div class={`c-name${host.name.length > 9 ? ' long' : ''}`}><span style={{ '--len': longest(host.name) } as any}>{host.name}</span></div>
           <div class={`c-text${len > 210 ? ' xlong' : len > 135 ? ' long' : ''}`}>{host.text}</div>
           <div class="c-foot">{value && <b>{value}</b>}<span>{p.compact && value ? alignLabel[host.alignment].replace(' or ', '/').replace(' and ', '+') : alignLabel[host.alignment]}</span></div>
         </div>
@@ -107,7 +110,7 @@ export function Card(p: CardProps) {
         <div class="card-in">
           <div class="c-head"><span class="c-num">{cel.numeral}</span><span class="c-kind">{p.compact ? '' : 'Celestial'}</span></div>
           <div class={`c-art${art ? '' : ' blank'}`}>{art ? <img src={art} alt="" loading="lazy" draggable={false} /> : <Placeholder />}</div>
-          <div class={`c-name${cel.name.length > 9 ? ' long' : ''}`}><span>{cel.name}</span></div>
+          <div class={`c-name${cel.name.length > 9 ? ' long' : ''}`}><span style={{ '--len': longest(cel.name) } as any}>{cel.name}</span></div>
           <div class={`c-text${cel.text.length > 150 ? ' xlong' : cel.text.length > 95 ? ' long' : ''}`}>{cel.text}</div>
         </div>
         {extras}

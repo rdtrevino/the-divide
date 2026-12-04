@@ -38,8 +38,8 @@ export function Replay(p: { id: string }) {
     <Site>
       <div class="page-head">
         <div>
-          <div class="eyebrow">{new Date(detail.endedAt.replace(' ', 'T') + 'Z').toLocaleString()} · {detail.days} Days</div>
           <h1>Game record</h1>
+          <p class="subhead">{new Date(detail.endedAt.replace(' ', 'T') + 'Z').toLocaleString()} · {detail.days} Days</p>
         </div>
         <Link class="btn quiet" href="/stats">All stats</Link>
       </div>

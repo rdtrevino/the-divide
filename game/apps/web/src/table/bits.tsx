@@ -1,6 +1,7 @@
 // Small pieces of the table: countdowns, the Tide track, player status notes.
 import type { GameView } from '@divide/engine';
 import { useEffect, useState } from 'preact/hooks';
+import { SideMark } from '../components/Marks';
 
 export const seatColor = (seat: number) => `var(--seat-${seat % 4})`;
 export const DIR_LABEL: Record<string, string> = { light: 'Light', dark: 'Dark', neutral: 'Neutral' };
@@ -36,13 +37,13 @@ export function TideTrack(p: { view: GameView }) {
           const label = t.dir === 'neutral' ? 'Neutral: no one won' : `${DIR_LABEL[t.dir]} by ${t.margin}${t.void ? ' (Purgatory: counts for neither side)' : ''}`;
           return (
             <span class={`tide-pip ${t.dir}${t.void ? ' void' : ''}`} data-tip={`Day ${t.day}: ${label} (Light ${t.light}, Dark ${t.dark})`}>
-              {t.dir === 'light' ? '☀' : t.dir === 'dark' ? '☾' : '•'}
+              <SideMark side={t.dir} />
             </span>
           );
         })}
       </span>
       <span class="ttrack-won" data-tip="Days each side has won. At the end, every token scores 1 for each Day its color won">
-        <b class="light">☀ {won.light}</b><b class="dark">☾ {won.dark}</b>
+        <b class="light"><SideMark side="light" /> {won.light}</b><b class="dark"><SideMark side="dark" /> {won.dark}</b>
       </span>
     </div>
   );

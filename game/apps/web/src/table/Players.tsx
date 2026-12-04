@@ -2,6 +2,7 @@
 // Each panel keeps its facts (name, Glory, Choir colors, tokens, hand size, notes) beside its cards, not above
 // and below them, so the whole table fits on one screen.
 import { CHOIR_LIMIT, type GameView } from '@divide/engine';
+import { SideMark, Token } from '../components/Marks';
 import { useContext } from 'preact/hooks';
 import { Card } from '../components/Card';
 import { Countdown, choirTag, colorsTip, seatColor, statusNotes } from './bits';
@@ -50,7 +51,7 @@ function ChoirCards(p: { view: GameView; seat: number; w: string; full?: boolean
 }
 
 function ChoirChip(p: { c: { light: number; dark: number }; whose: string }) {
-  return <span class="choirchip" data-tip={colorsTip(p.c, p.whose)}><b class="light">☀{p.c.light}</b><b class="dark">☾{p.c.dark}</b></span>;
+  return <span class="choirchip" data-tip={colorsTip(p.c, p.whose)}><b class="light"><SideMark side="light" />{p.c.light}</b><b class="dark"><SideMark side="dark" />{p.c.dark}</b></span>;
 }
 
 /** Your secret tokens, and what they are worth on the Tide track so far. */
@@ -63,8 +64,8 @@ function MyTokens(p: { view: GameView; seat: number }) {
   const worth = L * won.light + D * won.dark;
   return (
     <span class="tokchip mine" data-tip={`Your secret tokens: ${L} Light, ${D} Dark. Each scores 1 for every Day its color wins: ${worth} so far. Offer each Day, or your Choir will not score that Evening`}>
-      <i />{Array.from({ length: L }, () => <b class="tok light" />)}{Array.from({ length: D }, () => <b class="tok dark" />)}
-      <small>{worth} so far</small>
+      <span class="tok-label">Your tokens, only you</span>
+      <span class="tok-row">{Array.from({ length: L }, () => <Token side="light" />)}{Array.from({ length: D }, () => <Token side="dark" />)}<small class="num">worth {worth}</small></span>
     </span>
   );
 }
@@ -81,11 +82,12 @@ function Status(p: { isBot: boolean; connected: boolean; away: boolean; first: b
   );
 }
 
-export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting; skew: number; connected: boolean; away: boolean }) {
+export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting; anyWaiting?: boolean; skew: number; connected: boolean; away: boolean }) {
   const pick = useContext(PickCtx);
   const pl = p.view.players[p.seat];
   const opt = pick.seat.get(p.seat);
-  const active = p.view.active === p.seat && p.view.phase === 'noon';
+  // The ring marks whoever the table is waiting on; between decisions, whose turn it is.
+  const active = p.waiting ? true : !p.anyWaiting && p.view.active === p.seat && p.view.phase === 'noon';
   const winner = p.view.result?.winners.includes(p.seat);
   return (
     <div
@@ -99,7 +101,7 @@ export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting
         <div class="pp-glory" data-tip={`${pl.name} has ${pl.glory} Glory so far. Tokens are added at the end`}><b class="num" key={pl.glory}>{pl.glory}</b><small>Glory</small></div>
         <div class="pp-tags">
           <ChoirChip c={pl.colors} whose={`${pl.name}'s`} />
-          <span class="tokchip" data-tip={`${pl.name} holds ${pl.tokenCount} secret allegiance token${pl.tokenCount === 1 ? '' : 's'}`}><i />{pl.tokenCount}</span>
+          <span class="tokchip" data-tip={`${pl.name} holds ${pl.tokenCount} secret allegiance token${pl.tokenCount === 1 ? '' : 's'}`}><Token side={null} class="mini" />{pl.tokenCount}</span>
           <span class="pp-handcount" id={`hand-${p.seat}`} data-tip={`${pl.name} holds ${pl.handCount} card${pl.handCount === 1 ? '' : 's'} in hand`}><i />{pl.handCount}</span>
         </div>
         <div class="pp-notes"><Notes view={p.view} seat={p.seat} /></div>
@@ -110,7 +112,7 @@ export function PlayerPanel(p: { view: GameView; seat: number; waiting?: Waiting
         <ChoirCards view={p.view} seat={p.seat} w="var(--cw-opp)" />
         {pl.hand && (
           <div class="pp-revealed" data-tip="Their hand, revealed to the table">
-            {pl.hand.map((id) => <Card key={id} id={id} w="calc(var(--cw-opp) * 0.62)" compact flip={id} />)}
+            {pl.hand.map((id) => <Card key={id} id={id} w="max(52px, calc(var(--cw-opp) * 0.62))" compact flip={id} />)}
           </div>
         )}
       </div>
@@ -149,10 +151,10 @@ export function MyArea(p: { view: GameView; seat: number }) {
       </div>
       <div class="mine-zone hand">
         <div class="zone-label">Your hand</div>
-        <div class="zone-row" id={`hand-${p.seat}`}>
+        <div class="zone-row" id={`hand-${p.seat}`} style={{ '--n': Math.max(3, hand.length) } as any}>
           {hand.map((id) => {
             const opt = pick.card.get(id);
-            return <Card key={id} id={id} w="var(--cw-me)" flip={id} flipFrom="#deck" selectable={!!opt} selected={!!opt && pick.selected.has(opt)} onClick={opt ? () => pick.choose(opt) : undefined} onDblClick={opt ? () => pick.choose(opt, true) : undefined} />;
+            return <Card key={id} id={id} w="var(--cw-hand, var(--cw-me))" flip={id} flipFrom="#deck" selectable={!!opt} selected={!!opt && pick.selected.has(opt)} onClick={opt ? () => pick.choose(opt) : undefined} onDblClick={opt ? () => pick.choose(opt, true) : undefined} />;
           })}
           {!hand.length && <span class="muted empty-hand">No cards in hand</span>}
         </div>

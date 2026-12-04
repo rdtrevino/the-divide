@@ -116,7 +116,7 @@ export function Rules() {
         </nav>
         <article class="prose">
           <div class="rules-intro" dangerouslySetInnerHTML={{ __html: intro }} />
-          <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes →</b></Link>
+          <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes</b></Link>
           <div class="rules-search">
             <input class="field" type="search" value={q} placeholder="Look up a rule or a card: Tide, Exalt, Mirage…" aria-label="Search the rules" onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
           </div>

@@ -5,14 +5,14 @@
 // a card you peeked at) are shown as small cards.
 import type { Decision, GameView, LogEntry, Option } from '@divide/engine';
 import { Card } from '../components/Card';
+import { ActionIcon, SideMark } from '../components/Marks';
 import { HOST, nameOf } from '../lib/cards';
 import { Countdown, listNames } from './bits';
 import type { Waiting } from './Players';
 import { isButton, type Pick } from './pick';
 
-const ACTION_ICON: Record<string, string> = { offer: '✦', gather: '❖', exalt: '▲' };
 const ACTIONS = ['offer', 'gather', 'exalt'] as const;
-const ACTION_LABEL: Record<string, string> = { offer: 'Offer: play a card to the Altar and gain 1 Glory', gather: 'Gather: take a card from the Altar into your Choir', exalt: 'Exalt: play a card from your hand into your Choir' };
+const ACTION_LABEL: Record<string, string> = { offer: 'Offer: play a card or a token facedown onto the Altar', gather: 'Gather: take a card from the Altar into your Choir', exalt: 'Exalt: play a card from your hand into your Choir' };
 
 /** Why an action is not offered to you right now, from what your seat can see. */
 function whyNot(view: GameView, seat: number, id: string): string {
@@ -73,7 +73,10 @@ export function Prompt(p: {
         <div class="prompt-top">
           <span class="prompt-text">
             {p.spectator && <span class="eyebrow">Watching&nbsp;&nbsp;</span>}
-            {humans.length ? `Waiting for ${listNames(humans.map((w) => view.players[w.seat].name))}` : bots.length ? `${listNames(bots.map((w) => view.players[w.seat].name))} ${bots.length > 1 ? 'are' : 'is'} choosing` : 'One moment'}
+            {[
+              humans.length ? `Waiting for ${listNames(humans.map((w) => view.players[w.seat].name))}` : '',
+              bots.length ? `${listNames(bots.map((w) => view.players[w.seat].name))} ${bots.length > 1 ? 'are' : 'is'} choosing` : '',
+            ].filter(Boolean).join('; ') || 'One moment'}
             <span class="thinking"><i /><i /><i /></span>
           </span>
           {first?.deadline && <Countdown deadline={first.deadline} skew={p.skew} />}
@@ -114,8 +117,8 @@ export function Prompt(p: {
               // An action you cannot take stays in its place, dimmed, with the reason, so the three are always there.
               const [title, ...rest] = (o?.label ?? ACTION_LABEL[id]).split(': ');
               return (
-                <button class={`action-btn${o ? '' : ' unavailable'}`} disabled={p.busy || !o} onClick={o ? () => pick.choose(o.id) : undefined}>
-                  <span class="action-icon">{ACTION_ICON[id]}</span>
+                <button class={`action-btn${o ? '' : ' unavailable'}`} title={o ? rest.join(': ') : whyNot(view, d.seat, id)} disabled={p.busy || !o} onClick={o ? () => pick.choose(o.id) : undefined}>
+                  <ActionIcon action={id} />
                   <span><b>{title}</b><small>{o ? rest.join(': ') : whyNot(view, d.seat, id)}</small></span>
                 </button>
               );
@@ -134,7 +137,7 @@ export function Prompt(p: {
                     onClick={() => pick.choose(o.id)}
                     onDblClick={() => pick.choose(o.id, true)}
                   >
-                    <i class={`adot ${align ?? (o.card ? 'none' : 'hidden')}`} />
+                    {align === 'light' || align === 'dark' ? <SideMark side={align} class="adot" /> : <i class={`adot ${o.card ? 'none' : 'hidden'}`} />}
                     <b>{t.name}</b>
                     {t.where && <small>{t.where}</small>}
                   </button>
