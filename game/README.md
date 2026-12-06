@@ -24,6 +24,7 @@ npm test                                   # engine tests (110, including hundre
 npm run dev                                # the whole site locally at http://127.0.0.1:8787
 npm run deploy                             # publish (see SITE.md)
 npm run sim -- --games 20000 --players 3,4 # balance report: every Celestial and Host card
+npm run verify:bots                        # 4,000 seeded engine games (3p/4p x Base/Advanced) + 20 local server games
 cd tools/sim && npx tsx advanced.ts 20000 0 out.json      # Advanced game: Celestial win ratios, what each Event does
 cd tools/sim && npx tsx quality.ts 6000    # skill expression and comeback measurements
 cd tools/sim && npx tsx baseline.ts 20000  # the bot column on the Stats page (after a rules change)
