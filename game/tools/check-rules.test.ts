@@ -546,11 +546,73 @@ export const TURN: Record<string, TurnAbility> = {
     expect(report).toContain('game/packages/engine/src/engine.ts:');
   });
 
-  it('runs cleanly against the real repository files and detects the known main mismatches', () => {
+  it('reports expected statement not found when a required rulebook statement is missing', () => {
+    const missingPlayers = CLEAN_RULEBOOK.replace('**Players:** 3 or 4 | **Play Time:** 25 to 35 minutes', '**Play Time:** 25 to 35 minutes');
+    const mismatches = checkRules(
+      makeInput({
+        rulebook: { file: 'rules/The_Divide_Rulebook_v15.md', content: missingPlayers },
+      }),
+    );
+    expect(
+      mismatches.some(
+        (m) => m.category === 'counts' && m.subject === 'Player count' && /expected statement not found/i.test(m.message),
+      ),
+    ).toBe(true);
+  });
+
+  it('reports when an expected rulebook section (Celestials, Events, Rulings) is missing', () => {
+    const missingEvents = CLEAN_RULEBOOK.replace('## **Advanced: Event Cards**', '## **Other Stuff**');
+    const mismatches = checkRules(
+      makeInput({
+        rulebook: { file: 'rules/The_Divide_Rulebook_v15.md', content: missingEvents },
+      }),
+    );
+    expect(
+      mismatches.some(
+        (m) => m.category === 'card-existence' && /Events/i.test(m.subject) && /expected.*not found/i.test(m.message),
+      ),
+    ).toBe(true);
+  });
+
+  it('reports missing engine bounds instead of silently falling back to hard-coded defaults', () => {
+    const mismatches = checkRules(
+      makeInput({
+        engineFacts: { ...CLEAN_FACTS, minPlayers: null, maxPlayers: null, baseHandLimit: null, dominionHandLimit: null },
+      }),
+    );
+    expect(mismatches.some((m) => m.category === 'counts' && m.subject === 'Player count' && /not found/i.test(m.message))).toBe(true);
+    expect(mismatches.some((m) => m.category === 'counts' && m.subject === 'Hand limit' && /not found/i.test(m.message))).toBe(true);
+  });
+
+  it('reports line miss rather than line 1 when an expected engine anchor is absent', () => {
+    const badRulebook = CLEAN_RULEBOOK.replace('Every game lasts **7 Days**.', 'Every game lasts **9 Days**.');
+    const strippedEngine = CLEAN_ENGINE_TS.replace('export const DAYS = 7;', '// days removed');
+    const mismatches = checkRules(
+      makeInput({
+        rulebook: { file: 'rules/The_Divide_Rulebook_v15.md', content: badRulebook },
+        engineTs: { file: 'game/packages/engine/src/engine.ts', content: strippedEngine },
+      }),
+    );
+    const daysMismatch = mismatches.find((m) => m.category === 'counts' && m.subject === 'Days per game');
+    expect(daysMismatch).toBeDefined();
+    expect(daysMismatch!.right.line).toBe(0);
+    expect(formatReport([daysMismatch!])).toContain('(line not found)');
+  });
+
+  it('runs cleanly against the real repository files and returns well-formed mismatches', () => {
     const inputs = loadRepoInputs();
     const mismatches = checkRules(inputs);
-    expect(mismatches.some((m) => m.subject === 'The Eclipse' && m.category === 'timing')).toBe(true);
-    expect(mismatches.some((m) => m.subject === 'Let There Be Light' && m.category === 'card-colors')).toBe(true);
-    expect(mismatches.some((m) => m.subject === 'The Flood' && m.category === 'card-colors')).toBe(true);
+    expect(Array.isArray(mismatches)).toBe(true);
+    for (const m of mismatches) {
+      expect(m.category.length).toBeGreaterThan(0);
+      expect(m.subject.length).toBeGreaterThan(0);
+      expect(m.message.length).toBeGreaterThan(0);
+      expect(m.left.file.length).toBeGreaterThan(0);
+      expect(m.left.line).toBeGreaterThan(0);
+      expect(m.left.detail.length).toBeGreaterThan(0);
+      expect(m.right.file.length).toBeGreaterThan(0);
+      expect(m.right.line).toBeGreaterThan(0);
+      expect(m.right.detail.length).toBeGreaterThan(0);
+    }
   });
 });

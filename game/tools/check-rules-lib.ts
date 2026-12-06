@@ -48,10 +48,10 @@ export interface EngineFacts {
   tokenWeight: number;
   openSetAsideHosts: readonly string[];
   openSetAsideEvents: readonly string[];
-  minPlayers: number;
-  maxPlayers: number;
-  baseHandLimit: number;
-  dominionHandLimit: number;
+  minPlayers: number | null;
+  maxPlayers: number | null;
+  baseHandLimit: number | null;
+  dominionHandLimit: number | null;
 }
 
 export interface CheckRulesInput {
@@ -128,13 +128,20 @@ function splitLines(content: string): string[] {
   return content.split(/\r?\n/);
 }
 
-function findLine(lines: string[], pattern: RegExp, startLine = 1, endLine = lines.length): number {
+function findLine(lines: string[], pattern: RegExp, startLine = 1, endLine = lines.length): number | null {
   const from = Math.max(1, startLine);
   const to = Math.min(lines.length, endLine);
   for (let i = from; i <= to; i++) {
     if (pattern.test(lines[i - 1])) return i;
   }
-  return 1;
+  return null;
+}
+
+function lineLoc(file: string, lines: string[], line: number | null, fallbackDetail: string): Location {
+  if (line === null) {
+    return { file, line: 0, detail: `${fallbackDetail} (not found)` };
+  }
+  return { file, line, detail: lines[line - 1]?.trim() ?? fallbackDetail };
 }
 
 function indexCardJsonLines(content: string): JsonLineIndex {
@@ -237,7 +244,7 @@ function idToEngineKey(id: string): { prefix: 'H' | 'C' | 'E'; key: string } | n
 
 function extractBlockRange(lines: string[], headerPattern: RegExp): { start: number; end: number } | null {
   const start = findLine(lines, headerPattern);
-  if (start === 1 && !headerPattern.test(lines[0] ?? '')) return null;
+  if (start === null) return null;
   let depth = 0;
   let sawOpen = false;
   for (let i = start; i <= lines.length; i++) {
@@ -410,11 +417,7 @@ function checkDeckAndCounts(
           line: cardsIdx.cards.get(h.id)?.fields.openGame ?? cardsIdx.cards.get(h.id)?.cardLine ?? 1,
           detail: `"openGame": ${h.openGame}`,
         },
-        right: {
-          file: input.engineTs.file,
-          line: setAsideHostLine,
-          detail: engLines[setAsideHostLine - 1]?.trim() ?? 'OPEN_SET_ASIDE_HOSTS',
-        },
+        right: lineLoc(input.engineTs.file, engLines, setAsideHostLine, 'OPEN_SET_ASIDE_HOSTS'),
       });
     }
   }
@@ -430,14 +433,46 @@ function checkDeckAndCounts(
           line: cardsIdx.cards.get(e.id)?.fields.openGame ?? cardsIdx.cards.get(e.id)?.cardLine ?? 1,
           detail: `"openGame": ${e.openGame}`,
         },
-        right: {
-          file: input.engineTs.file,
-          line: setAsideEventLine,
-          detail: engLines[setAsideEventLine - 1]?.trim() ?? 'OPEN_SET_ASIDE_EVENTS',
-        },
+        right: lineLoc(input.engineTs.file, engLines, setAsideEventLine, 'OPEN_SET_ASIDE_EVENTS'),
       });
     }
   }
+
+  if (facts.minPlayers === null || facts.maxPlayers === null) {
+    out.push({
+      category: 'counts',
+      subject: 'Player count',
+      message: `Expected player-count check was not found in ${input.engineTs.file}; cannot verify rulebook player count.`,
+      left: { file: input.rulebook.file, line: 0, detail: 'player count check skipped (engine bounds missing)' },
+      right: lineLoc(input.engineTs.file, engLines, playerBoundsLine, 'cfg.players.length check'),
+    });
+  }
+  if (facts.baseHandLimit === null || facts.dominionHandLimit === null) {
+    out.push({
+      category: 'counts',
+      subject: 'Hand limit',
+      message: `Expected baseHandLimit definition was not found in ${input.coreTs.file}; cannot verify rulebook hand limits.`,
+      left: { file: input.rulebook.file, line: 0, detail: 'hand limit check skipped (engine limits missing)' },
+      right: lineLoc(input.coreTs.file, coreLines, handLimitLine, 'baseHandLimit'),
+    });
+  }
+
+  const seen = {
+    playerHeader: false,
+    hostDeckCount: false,
+    hostColorBreakdown: false,
+    offeringValues: false,
+    celestialCount: false,
+    eventCount: false,
+    days: false,
+    tokensEach: false,
+    tokenPool: false,
+    choirLimits: false,
+    handLimit: false,
+    dominionHandLimit: false,
+    choirPay: false,
+    tokenWeight: false,
+  };
 
   // 2. Scan rulebook for player count, deck counts, and numeric rules
   for (let i = 0; i < rbLines.length; i++) {
@@ -447,19 +482,16 @@ function checkDeckAndCounts(
     // Player count: "**Players:** 3 or 4" or "| **Base game** | 3 or 4 |"
     const playerHeader = line.match(/\*\*Players:\*\*\s*(\d+)\s*(?:or|to|–|-)\s*(\d+)/i);
     if (playerHeader) {
+      seen.playerHeader = true;
       const min = Number(playerHeader[1]);
       const max = Number(playerHeader[2]);
-      if (min !== facts.minPlayers || max !== facts.maxPlayers) {
+      if (facts.minPlayers !== null && facts.maxPlayers !== null && (min !== facts.minPlayers || max !== facts.maxPlayers)) {
         out.push({
           category: 'counts',
           subject: 'Player count',
           message: `Rulebook states ${min}–${max} players, but engine allows ${facts.minPlayers}–${facts.maxPlayers}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: {
-            file: input.engineTs.file,
-            line: playerBoundsLine,
-            detail: engLines[playerBoundsLine - 1]?.trim() ?? `${facts.minPlayers}..${facts.maxPlayers}`,
-          },
+          right: lineLoc(input.engineTs.file, engLines, playerBoundsLine, `${facts.minPlayers}..${facts.maxPlayers}`),
         });
       }
     }
@@ -467,17 +499,13 @@ function checkDeckAndCounts(
     if (modeRow) {
       const min = Number(modeRow[2]);
       const max = Number(modeRow[3]);
-      if (min !== facts.minPlayers || max !== facts.maxPlayers) {
+      if (facts.minPlayers !== null && facts.maxPlayers !== null && (min !== facts.minPlayers || max !== facts.maxPlayers)) {
         out.push({
           category: 'counts',
           subject: `Player count (${modeRow[1]})`,
           message: `Rulebook ${modeRow[1]} states ${min}–${max} players, but engine allows ${facts.minPlayers}–${facts.maxPlayers}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: {
-            file: input.engineTs.file,
-            line: playerBoundsLine,
-            detail: engLines[playerBoundsLine - 1]?.trim() ?? `${facts.minPlayers}..${facts.maxPlayers}`,
-          },
+          right: lineLoc(input.engineTs.file, engLines, playerBoundsLine, `${facts.minPlayers}..${facts.maxPlayers}`),
         });
       }
     }
@@ -488,6 +516,7 @@ function checkDeckAndCounts(
       line.match(/^\*\s*\*\*(\d+)\s+Host cards:\*\*/i) ??
       line.match(/Shuffle the Host deck\*\*\s*\((\d+)\s+cards\)/i);
     if (hostCountMatch) {
+      seen.hostDeckCount = true;
       const stated = Number(hostCountMatch[1]);
       if (stated !== activeHosts.length) {
         out.push({
@@ -510,7 +539,7 @@ function checkDeckAndCounts(
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
           right: {
             file: input.engineTs.file,
-            line: setAsideHostLine,
+            line: setAsideHostLine ?? 0,
             detail: `${engineActiveHosts.length} active Host cards`,
           },
         });
@@ -520,6 +549,7 @@ function checkDeckAndCounts(
     // Host color breakdown: "34 Light, 34 Dark, and Acolyte"
     const breakdownMatch = line.match(/(\d+)\s+Light,\s+(\d+)\s+Dark,\s+and\s+([A-Z][a-z]+)/);
     if (breakdownMatch) {
+      seen.hostColorBreakdown = true;
       const statedLight = Number(breakdownMatch[1]);
       const statedDark = Number(breakdownMatch[2]);
       const varCardName = breakdownMatch[3];
@@ -549,6 +579,7 @@ function checkDeckAndCounts(
     // Offering values: "Light +1 or Dark +1; Hymn and Lamentation are +2."
     const valMatch = line.match(/Light \+(\d+) or Dark \+(\d+);\s*([A-Z][a-z]+)\s+and\s+([A-Z][a-z]+)\s+are\s+\+(\d+)/);
     if (valMatch) {
+      seen.offeringValues = true;
       const baseVal = Number(valMatch[1]);
       const highCards = new Set([valMatch[3].toLowerCase(), valMatch[4].toLowerCase()]);
       const highVal = Number(valMatch[5]);
@@ -573,6 +604,7 @@ function checkDeckAndCounts(
     // Celestial count (only deck-size statements)
     const celCountMatch = line.match(/\*\*(\d+)\s+Celestial cards?\*\*/i);
     if (celCountMatch) {
+      seen.celestialCount = true;
       const stated = Number(celCountMatch[1]);
       if (stated !== activeCelestials.length) {
         out.push({
@@ -593,6 +625,7 @@ function checkDeckAndCounts(
     const evCountMatch =
       line.match(/\*\*(\d+)\s+Event cards?\*\*/i) ?? line.match(/shuffle the (\d+)\s+Events\b/i);
     if (evCountMatch) {
+      seen.eventCount = true;
       const stated = Number(evCountMatch[1]);
       if (stated !== activeEvents.length || stated !== engineActiveEvents.length) {
         out.push({
@@ -602,7 +635,7 @@ function checkDeckAndCounts(
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
           right: {
             file: input.engineTs.file,
-            line: setAsideEventLine,
+            line: setAsideEventLine ?? 0,
             detail: `${engineActiveEvents.length} active Events`,
           },
         });
@@ -615,6 +648,7 @@ function checkDeckAndCounts(
       line.match(/lasts\s+(\d+)\s+Days\b/i) ??
       line.match(/The Tide track:\*\*\s*(\d+)\s+spaces/i);
     if (daysMatch) {
+      seen.days = true;
       const stated = Number(daysMatch[1]);
       if (stated !== facts.days) {
         out.push({
@@ -622,7 +656,7 @@ function checkDeckAndCounts(
           subject: 'Days per game',
           message: `Rulebook states ${stated} Days, but engine DAYS is ${facts.days}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.engineTs.file, line: daysLine, detail: engLines[daysLine - 1]?.trim() ?? `DAYS = ${facts.days}` },
+          right: lineLoc(input.engineTs.file, engLines, daysLine, `DAYS = ${facts.days}`),
         });
       }
     }
@@ -630,6 +664,7 @@ function checkDeckAndCounts(
     // Tokens dealt per player
     const tokensDealMatch = line.match(/deal\s+\*\*(\d+)\s+to each player\*\*/i);
     if (tokensDealMatch) {
+      seen.tokensEach = true;
       const stated = Number(tokensDealMatch[1]);
       if (stated !== facts.tokensEach) {
         out.push({
@@ -637,7 +672,7 @@ function checkDeckAndCounts(
           subject: 'Allegiance tokens per player',
           message: `Rulebook states ${stated} tokens per player, but engine tokensEach is ${facts.tokensEach}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.rulesTs.file, line: tokensEachLine, detail: rulesLines[tokensEachLine - 1]?.trim() ?? `tokensEach: ${facts.tokensEach}` },
+          right: lineLoc(input.rulesTs.file, rulesLines, tokensEachLine, `tokensEach: ${facts.tokensEach}`),
         });
       }
     }
@@ -645,6 +680,7 @@ function checkDeckAndCounts(
     // Token pool counts
     const poolMatch = line.match(/(\d+)\s+allegiance tokens:\*\*\s*(\d+)\s+Light and (\d+)\s+Dark \(use (\d+) of each with 3 players\)/i);
     if (poolMatch) {
+      seen.tokenPool = true;
       const total4 = Number(poolMatch[1]);
       const half4L = Number(poolMatch[2]);
       const half4D = Number(poolMatch[3]);
@@ -658,7 +694,7 @@ function checkDeckAndCounts(
           subject: 'Allegiance token pool size',
           message: `Rulebook token pool (${total4} total: ${half4L}/${half4D} for 4p, ${half3} each for 3p) disagrees with engine tokensEach=${facts.tokensEach}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.rulesTs.file, line: tokensEachLine, detail: rulesLines[tokensEachLine - 1]?.trim() ?? `tokensEach: ${facts.tokensEach}` },
+          right: lineLoc(input.rulesTs.file, rulesLines, tokensEachLine, `tokensEach: ${facts.tokensEach}`),
         });
       }
     }
@@ -666,6 +702,7 @@ function checkDeckAndCounts(
     // Choir limit and starting Choir
     const choirMatch = line.match(/up to (\d+) face-up (?:Host )?cards;\s*you start with (\d+)/i);
     if (choirMatch) {
+      seen.choirLimits = true;
       const limit = Number(choirMatch[1]);
       const start = Number(choirMatch[2]);
       if (limit !== facts.choirLimit) {
@@ -674,7 +711,7 @@ function checkDeckAndCounts(
           subject: 'Choir limit',
           message: `Rulebook states Choir limit ${limit}, but engine CHOIR_LIMIT is ${facts.choirLimit}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.coreTs.file, line: choirLimitLine, detail: coreLines[choirLimitLine - 1]?.trim() ?? `CHOIR_LIMIT = ${facts.choirLimit}` },
+          right: lineLoc(input.coreTs.file, coreLines, choirLimitLine, `CHOIR_LIMIT = ${facts.choirLimit}`),
         });
       }
       if (start !== facts.startingChoir) {
@@ -683,7 +720,7 @@ function checkDeckAndCounts(
           subject: 'Starting Choir size',
           message: `Rulebook states starting Choir of ${start}, but engine STARTING_CHOIR is ${facts.startingChoir}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.engineTs.file, line: startingChoirLine, detail: engLines[startingChoirLine - 1]?.trim() ?? `STARTING_CHOIR = ${facts.startingChoir}` },
+          right: lineLoc(input.engineTs.file, engLines, startingChoirLine, `STARTING_CHOIR = ${facts.startingChoir}`),
         });
       }
     }
@@ -691,27 +728,29 @@ function checkDeckAndCounts(
     // Hand limits
     const baseHandMatch = line.match(/(?:hand limit of|normally)\s+(\d+)/i);
     if (baseHandMatch) {
+      seen.handLimit = true;
       const stated = Number(baseHandMatch[1]);
-      if (stated !== facts.baseHandLimit) {
+      if (facts.baseHandLimit !== null && stated !== facts.baseHandLimit) {
         out.push({
           category: 'counts',
           subject: 'Hand limit',
           message: `Rulebook states hand limit ${stated}, but engine baseHandLimit is ${facts.baseHandLimit}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.coreTs.file, line: handLimitLine, detail: coreLines[handLimitLine - 1]?.trim() ?? `baseHandLimit = ${facts.baseHandLimit}` },
+          right: lineLoc(input.coreTs.file, coreLines, handLimitLine, `baseHandLimit = ${facts.baseHandLimit}`),
         });
       }
     }
     const domHandMatch = line.match(/The Dominion takes a hand of (\d+)/i);
     if (domHandMatch) {
+      seen.dominionHandLimit = true;
       const stated = Number(domHandMatch[1]);
-      if (stated !== facts.dominionHandLimit) {
+      if (facts.dominionHandLimit !== null && stated !== facts.dominionHandLimit) {
         out.push({
           category: 'counts',
           subject: 'The Dominion hand limit',
           message: `Rulebook states The Dominion hand of ${stated}, but engine baseHandLimit gives ${facts.dominionHandLimit}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.coreTs.file, line: handLimitLine, detail: coreLines[handLimitLine - 1]?.trim() ?? `dominion = ${facts.dominionHandLimit}` },
+          right: lineLoc(input.coreTs.file, coreLines, handLimitLine, `dominion = ${facts.dominionHandLimit}`),
         });
       }
     }
@@ -719,6 +758,7 @@ function checkDeckAndCounts(
     // Choir scoring per winning card
     const payMatch = line.match(/scores (\d+) Glory\b/i);
     if (payMatch && /Choir|Reaping/i.test(line)) {
+      seen.choirPay = true;
       const stated = Number(payMatch[1]);
       if (stated !== facts.choirPay) {
         out.push({
@@ -726,7 +766,7 @@ function checkDeckAndCounts(
           subject: 'Choir Reaping payout',
           message: `Rulebook states Choir cards score ${stated} Glory, but engine CHOIR_PAY is ${facts.choirPay}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.engineTs.file, line: choirPayLine, detail: engLines[choirPayLine - 1]?.trim() ?? `CHOIR_PAY = ${facts.choirPay}` },
+          right: lineLoc(input.engineTs.file, engLines, choirPayLine, `CHOIR_PAY = ${facts.choirPay}`),
         });
       }
     }
@@ -734,6 +774,7 @@ function checkDeckAndCounts(
     // Token Offer weight
     const weightMatch = line.match(/token counts (?:\*\*)?(\d+)(?:\*\*)? for its color/i);
     if (weightMatch) {
+      seen.tokenWeight = true;
       const stated = Number(weightMatch[1]);
       if (stated !== facts.tokenWeight) {
         out.push({
@@ -741,9 +782,37 @@ function checkDeckAndCounts(
           subject: 'Offered token weight',
           message: `Rulebook states Offered token counts ${stated}, but engine TOKEN_WEIGHT is ${facts.tokenWeight}.`,
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
-          right: { file: input.engineTs.file, line: tokenWeightLine, detail: engLines[tokenWeightLine - 1]?.trim() ?? `TOKEN_WEIGHT = ${facts.tokenWeight}` },
+          right: lineLoc(input.engineTs.file, engLines, tokenWeightLine, `TOKEN_WEIGHT = ${facts.tokenWeight}`),
         });
       }
+    }
+  }
+
+  const requiredRulebookStatements: Array<[keyof typeof seen, string, Location]> = [
+    ['playerHeader', 'Player count', lineLoc(input.engineTs.file, engLines, playerBoundsLine, 'player count bounds')],
+    ['hostDeckCount', 'Host deck count', { file: input.cardsJson.file, line: cardsIdx.sections.hosts ?? 1, detail: `${activeHosts.length} active Host cards` }],
+    ['hostColorBreakdown', 'Host color breakdown', { file: input.cardsJson.file, line: cardsIdx.sections.hosts ?? 1, detail: 'Host alignment breakdown' }],
+    ['offeringValues', 'Offering values', { file: input.cardsJson.file, line: cardsIdx.sections.hosts ?? 1, detail: 'Host Offering values' }],
+    ['celestialCount', 'Celestial deck count', { file: input.cardsJson.file, line: cardsIdx.sections.celestials ?? 1, detail: `${activeCelestials.length} active Celestials` }],
+    ['eventCount', 'Event deck count', lineLoc(input.engineTs.file, engLines, setAsideEventLine, `${engineActiveEvents.length} active Events`)],
+    ['days', 'Days per game', lineLoc(input.engineTs.file, engLines, daysLine, `DAYS = ${facts.days}`)],
+    ['tokensEach', 'Allegiance tokens per player', lineLoc(input.rulesTs.file, rulesLines, tokensEachLine, `tokensEach: ${facts.tokensEach}`)],
+    ['tokenPool', 'Allegiance token pool size', lineLoc(input.rulesTs.file, rulesLines, tokensEachLine, `tokensEach: ${facts.tokensEach}`)],
+    ['choirLimits', 'Choir size and limit', lineLoc(input.coreTs.file, coreLines, choirLimitLine, `CHOIR_LIMIT = ${facts.choirLimit}`)],
+    ['handLimit', 'Hand limit', lineLoc(input.coreTs.file, coreLines, handLimitLine, 'baseHandLimit')],
+    ['dominionHandLimit', 'The Dominion hand limit', lineLoc(input.coreTs.file, coreLines, handLimitLine, 'The Dominion hand limit')],
+    ['choirPay', 'Choir Reaping payout', lineLoc(input.engineTs.file, engLines, choirPayLine, `CHOIR_PAY = ${facts.choirPay}`)],
+    ['tokenWeight', 'Offered token weight', lineLoc(input.engineTs.file, engLines, tokenWeightLine, `TOKEN_WEIGHT = ${facts.tokenWeight}`)],
+  ];
+  for (const [key, subject, right] of requiredRulebookStatements) {
+    if (!seen[key]) {
+      out.push({
+        category: 'counts',
+        subject,
+        message: `Expected statement not found in ${input.rulebook.file} for ${subject}; could not verify against cards/engine.`,
+        left: { file: input.rulebook.file, line: 0, detail: `expected statement for ${subject} not found` },
+        right,
+      });
     }
   }
 }
@@ -776,7 +845,9 @@ function checkCardColors(
       right: {
         file: input.cardsJson.file,
         line: cardsIdx.sections.hosts ?? 1,
-        detail: `0 active Host cards have alignment "neutral" (rulebook:${everyLightOrDarkLine} says "Every card is Light or Dark")`,
+        detail: everyLightOrDarkLine !== null
+          ? `0 active Host cards have alignment "neutral" (rulebook:${everyLightOrDarkLine} says "Every card is Light or Dark")`
+          : '0 active Host cards have alignment "neutral"',
       },
     });
   }
@@ -794,11 +865,9 @@ function checkCardColors(
       subject: card.name,
       message: `Active card "${card.name}" in ${input.cardsJson.file}:${textLine} mentions "Neutral cards", but 0 active Host cards are Neutral.`,
       left: { file: input.cardsJson.file, line: textLine, detail: `"text": ${JSON.stringify(card.text)}` },
-      right: {
-        file: input.rulebook.file,
-        line: everyLightOrDarkLine,
-        detail: rbLines[everyLightOrDarkLine - 1]?.trim() ?? 'Every card is Light or Dark.',
-      },
+      right: everyLightOrDarkLine !== null
+        ? lineLoc(input.rulebook.file, rbLines, everyLightOrDarkLine, 'Every card is Light or Dark.')
+        : { file: input.cardsJson.file, line: cardsIdx.sections.hosts ?? 1, detail: '0 active Host cards have alignment "neutral"' },
     });
   }
 }
@@ -826,7 +895,15 @@ function checkTablesAndExistence(
   // 1. Celestials table
   const celSectionStart = findLine(rbLines, /^##\s+\*\*Advanced:.*Celestials\*\*/i);
   const seenCelestials = new Set<string>();
-  if (celSectionStart > 1 || /^##\s+\*\*Advanced:.*Celestials\*\*/i.test(rbLines[0] ?? '')) {
+  if (celSectionStart === null) {
+    out.push({
+      category: 'card-existence',
+      subject: 'Celestials table',
+      message: `Expected Celestials table section not found in ${input.rulebook.file}.`,
+      left: { file: input.rulebook.file, line: 0, detail: 'expected Celestials section heading not found' },
+      right: { file: input.cardsJson.file, line: cardsIdx.sections.celestials ?? 1, detail: `${activeCelestials.length} active Celestials` },
+    });
+  } else {
     for (let i = celSectionStart; i < rbLines.length; i++) {
       const lineNo = i + 1;
       const line = rbLines[i];
@@ -894,7 +971,15 @@ function checkTablesAndExistence(
   // 2. Events table
   const evSectionStart = findLine(rbLines, /^##\s+\*\*Advanced:\s*Event Cards\*\*/i);
   const seenEvents = new Set<string>();
-  if (evSectionStart > 1 || /^##\s+\*\*Advanced:\s*Event Cards\*\*/i.test(rbLines[0] ?? '')) {
+  if (evSectionStart === null) {
+    out.push({
+      category: 'card-existence',
+      subject: 'Events table',
+      message: `Expected Events table section not found in ${input.rulebook.file}.`,
+      left: { file: input.rulebook.file, line: 0, detail: 'expected Events section heading not found' },
+      right: { file: input.cardsJson.file, line: cardsIdx.sections.events ?? 1, detail: `${activeEvents.length} active Events` },
+    });
+  } else {
     for (let i = evSectionStart; i < rbLines.length; i++) {
       const lineNo = i + 1;
       const line = rbLines[i];
@@ -948,7 +1033,15 @@ function checkTablesAndExistence(
 
   // 3. Rulings headings: every named card must exist and be active
   const rulingsStart = findLine(rbLines, /^##\s+\*\*Rulings\*\*/i);
-  if (rulingsStart > 1 || /^##\s+\*\*Rulings\*\*/i.test(rbLines[0] ?? '')) {
+  if (rulingsStart === null) {
+    out.push({
+      category: 'card-existence',
+      subject: 'Rulings section',
+      message: `Expected Rulings section not found in ${input.rulebook.file}.`,
+      left: { file: input.rulebook.file, line: 0, detail: 'expected Rulings section heading not found' },
+      right: { file: input.cardsJson.file, line: cardsIdx.sections.hosts ?? 1, detail: 'active cards' },
+    });
+  } else {
     for (let i = rulingsStart; i < rbLines.length; i++) {
       const lineNo = i + 1;
       const line = rbLines[i];
@@ -1118,7 +1211,7 @@ function checkTimings(
 
   // (c) Rulebook Rulings explicit setup/usage timing statements vs Card data timing
   const rulingsStart = findLine(rbLines, /^##\s+\*\*Rulings\*\*/i);
-  if (rulingsStart > 1 || /^##\s+\*\*Rulings\*\*/i.test(rbLines[0] ?? '')) {
+  if (rulingsStart !== null) {
     for (let i = rulingsStart; i < rbLines.length; i++) {
       const lineNo = i + 1;
       const line = rbLines[i];
@@ -1169,23 +1262,23 @@ function checkTimings(
 
   const reapingCallLine = eveningRange
     ? findLine(engLines, /yield\*\s+reaping\(/, eveningRange.start, eveningRange.end)
-    : 1;
+    : null;
   const endOfDayDefLine = findLine(rbLines, /^\*\*At the end of the Day\.\*\*/i);
 
   // Check every active card with "At the end of the Day" doesn't run BEFORE reaping() in evening()
-  if (eveningRange && reapingCallLine > eveningRange.start) {
+  if (eveningRange && reapingCallLine !== null && reapingCallLine > eveningRange.start) {
     for (const card of allActive) {
       if (extractPrimaryTiming(card.text) !== 'At the end of the Day') continue;
       const ref = idToEngineKey(card.id);
       if (!ref) continue;
       const pat = new RegExp(`\\b${ref.prefix}\\.${ref.key}\\b`);
       const preReapLine = findLine(engLines, pat, eveningRange.start, reapingCallLine - 1);
-      if (preReapLine >= eveningRange.start && preReapLine < reapingCallLine && pat.test(engLines[preReapLine - 1])) {
+      if (preReapLine !== null) {
         const textLine = cardsIdx.cards.get(card.id)?.fields.text ?? cardsIdx.cards.get(card.id)?.cardLine ?? 1;
         out.push({
           category: 'timing',
           subject: card.name,
-          message: `"${card.name}" is marked "At the end of the Day" (after Choirs score at the Reaping, rulebook:${endOfDayDefLine}), but engine runs it in evening() before reaping() (line ${reapingCallLine}).`,
+          message: `"${card.name}" is marked "At the end of the Day" (after Choirs score at the Reaping${endOfDayDefLine !== null ? `, rulebook:${endOfDayDefLine}` : ''}), but engine runs it in evening() before reaping() (line ${reapingCallLine}).`,
           left: { file: input.cardsJson.file, line: textLine, detail: `"text": ${JSON.stringify(card.text)}` },
           right: {
             file: input.engineTs.file,
@@ -1290,7 +1383,7 @@ function checkEngineRules(
           const ref = idToEngineKey(h.id);
           if (!ref) continue;
           const entryStart = findLine(abLines, new RegExp(`^\\s*\\[${ref.prefix}\\.${ref.key}\\]:\\s*\\{`), turnRange.start, turnRange.end);
-          if (entryStart <= turnRange.start && !new RegExp(`\\[${ref.prefix}\\.${ref.key}\\]`).test(abLines[entryStart - 1] ?? '')) continue;
+          if (entryStart === null) continue;
           const entryBlock = extractBlockRange(abLines, new RegExp(`^\\s*\\[${ref.prefix}\\.${ref.key}\\]:\\s*\\{`));
           const body = entryBlock ? abLines.slice(entryBlock.start - 1, entryBlock.end).join('\n') : '';
           if (!/\bonce\s*:/.test(body)) unguarded.push(h.name);
@@ -1318,7 +1411,7 @@ function checkEngineRules(
 
   // (b) Stale engine prompts referencing losing Glory at the Reaping when rulebook says "Nothing is lost at the Reaping"
   const nothingLostLine = findLine(rbLines, /Nothing is lost at the Reaping/i);
-  if (/Nothing is lost at the Reaping/i.test(rbLines[nothingLostLine - 1] ?? '')) {
+  if (nothingLostLine !== null) {
     for (let i = 0; i < engLines.length; i++) {
       const lineNo = i + 1;
       const line = engLines[i];
@@ -1348,7 +1441,7 @@ function checkRulebookInternalConsistency(input: CheckRulesInput, out: Mismatch[
   // If "No offering, no harvest" applies, Reaping summaries in A Day at a Glance and Glossary must state it
   const harvestLine = findLine(rbLines, /no offering, no harvest/i);
   const engineHarvestLine = findLine(engLines, /if\s*\(!p\.offeredToday\)/);
-  if (/no offering, no harvest/i.test(rbLines[harvestLine - 1] ?? '')) {
+  if (harvestLine !== null) {
     for (let i = 0; i < rbLines.length; i++) {
       const lineNo = i + 1;
       const line = rbLines[i];
@@ -1362,8 +1455,8 @@ function checkRulebookInternalConsistency(input: CheckRulesInput, out: Mismatch[
           left: { file: input.rulebook.file, line: lineNo, detail: line.trim() },
           right: {
             file: input.engineTs.file,
-            line: engineHarvestLine,
-            detail: `${engLines[engineHarvestLine - 1]?.trim() ?? 'offeredToday check'} (also rulebook:${harvestLine})`,
+            line: engineHarvestLine ?? 0,
+            detail: `${engineHarvestLine !== null ? engLines[engineHarvestLine - 1]?.trim() : 'offeredToday check (not found)'} (also rulebook:${harvestLine})`,
           },
         });
       }
@@ -1397,11 +1490,12 @@ export function formatReport(mismatches: Mismatch[]): string {
     `Rule consistency check found ${mismatches.length} mismatch${mismatches.length === 1 ? '' : 'es'}:`,
     '',
   ];
+  const fmtLoc = (loc: Location) => (loc.line > 0 ? `${loc.file}:${loc.line}` : `${loc.file} (line not found)`);
   mismatches.forEach((m, idx) => {
     lines.push(`${idx + 1}. [${m.category}] ${m.subject}`);
     lines.push(`   ${m.message}`);
-    lines.push(`   - ${m.left.file}:${m.left.line} — ${m.left.detail}`);
-    lines.push(`   - ${m.right.file}:${m.right.line} — ${m.right.detail}`);
+    lines.push(`   - ${fmtLoc(m.left)} — ${m.left.detail}`);
+    lines.push(`   - ${fmtLoc(m.right)} — ${m.right.detail}`);
   });
   return lines.join('\n');
 }
@@ -1437,10 +1531,10 @@ export function loadRepoInputs(repoRoot?: string): CheckRulesInput {
       tokenWeight: TOKEN_WEIGHT,
       openSetAsideHosts: OPEN_SET_ASIDE_HOSTS,
       openSetAsideEvents: OPEN_SET_ASIDE_EVENTS,
-      minPlayers: playersMatch ? Number(playersMatch[1]) : 3,
-      maxPlayers: playersMatch ? Number(playersMatch[2]) : 4,
-      baseHandLimit: handMatch ? Number(handMatch[2]) : 3,
-      dominionHandLimit: handMatch ? Number(handMatch[1]) : 5,
+      minPlayers: playersMatch ? Number(playersMatch[1]) : null,
+      maxPlayers: playersMatch ? Number(playersMatch[2]) : null,
+      baseHandLimit: handMatch ? Number(handMatch[2]) : null,
+      dominionHandLimit: handMatch ? Number(handMatch[1]) : null,
     },
   };
 }
