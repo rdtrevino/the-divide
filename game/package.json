@@ -8,8 +8,9 @@
     "tools/*"
   ],
   "scripts": {
-    "test": "npm run test -w @divide/engine && npm run test -w @divide/server",
-    "typecheck": "npm run typecheck -w @divide/engine && npm run typecheck -w @divide/server && npm run typecheck -w @divide/web",
+    "test": "npm run test -w @divide/engine && npm run test -w @divide/server && npm exec -w @divide/engine -- vitest run --root ../.. tools/check-rules.test.ts",
+    "typecheck": "npm run typecheck -w @divide/engine && npm run typecheck -w @divide/server && npm run typecheck -w @divide/web && tsc --noEmit -p tools/tsconfig.check-rules.json",
+    "check:rules": "tsx tools/check-rules.ts",
     "build": "npm run build -w @divide/web",
     "dev": "npm run build && npm run dev -w @divide/server",
     "deploy": "npm run build && npm run deploy:kv -w @divide/server",
