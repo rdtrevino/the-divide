@@ -47,6 +47,7 @@ export interface VerifyFailure {
   message: string;
   source?: 'engine' | 'server';
   roomCode?: string;
+  gameId?: string;
 }
 
 export interface VerifyResult {
@@ -85,8 +86,11 @@ export function buildConfig(mode: ModeSpec, seed: number): GameConfig {
 }
 
 export function formatFailure(f: VerifyFailure): string {
-  const origin = f.source === 'server' ? `server room=${f.roomCode ?? '?'} ` : '';
-  return `[FAIL] ${origin}mode=${f.mode} seed=${f.seed} step=${f.step} day=${f.day} phase=${f.phase}: ${f.message} (replay: npm run verify:bots -- --replay ${f.mode}:${f.seed})`;
+  if (f.source === 'server') {
+    const id = f.gameId ? ` gameId=${f.gameId}` : '';
+    return `[FAIL] server room=${f.roomCode ?? '?'}${id} mode=${f.mode} step=${f.step} day=${f.day} phase=${f.phase}: ${f.message}`;
+  }
+  return `[FAIL] mode=${f.mode} seed=${f.seed} step=${f.step} day=${f.day} phase=${f.phase}: ${f.message} (replay: npm run verify:bots -- --replay ${f.mode}:${f.seed})`;
 }
 
 /** Verify the engine rejects illegal answers with RuleError without accepting or mutating inputs. */
@@ -125,7 +129,7 @@ export function probeIllegalMoves(g: Game, d: Decision, legalChoice: Answer): st
   return null;
 }
 
-function checkDecisionLegal(g: Game, d: Decision, choice: Answer): string | null {
+export function checkDecisionLegal(g: Game, d: Decision, choice: Answer): string | null {
   const valid = new Set(d.options.map((o) => o.id));
   if (!Array.isArray(choice)) return `Bot returned non-array answer for decision ${d.tag}`;
   if (choice.length < d.min || choice.length > d.max) {
@@ -465,6 +469,7 @@ export function verifyReplayedGame(
   cfg: GameConfig,
   inputs: Input[],
   roomCode?: string,
+  gameId?: string,
 ): VerifyResult {
   let g: Game | null = null;
   let step = 0;
@@ -484,6 +489,7 @@ export function verifyReplayedGame(
       message,
       source: roomCode ? 'server' : 'engine',
       roomCode,
+      gameId,
     },
   });
 

@@ -195,6 +195,7 @@ async function runServerTable(
       message,
       source: 'server',
       roomCode,
+      gameId: gameId ?? undefined,
     },
   });
 
@@ -316,7 +317,7 @@ async function runServerTable(
 
     const cfg = detail.config as GameConfig;
     const inputs = detail.inputs as Input[];
-    const replayed = verifyReplayedGame(mode, cfg, inputs, roomCode);
+    const replayed = verifyReplayedGame(mode, cfg, inputs, roomCode, gameId);
     if (!replayed.ok) {
       return { ...replayed, roomCode, gameId };
     }
@@ -350,13 +351,16 @@ async function runServerTable(
   }
 }
 
-async function runServerPhase(totalGames: number): Promise<{ results: ServerTableResult[]; secs: number; statsGames: number | null }> {
+async function runServerPhase(totalGames: number): Promise<{ results: ServerTableResult[]; secs: number; statsGames: number }> {
   const t0 = Date.now();
   if (!existsSync(WEB_DIST)) {
-    const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const b = spawnSync(npmBin, ['run', 'build', '-w', '@divide/web'], { cwd: GAME_DIR, encoding: 'utf8' });
-    if (b.status !== 0) {
-      throw new Error(`Failed to build @divide/web before local server run:\n${b.stdout}\n${b.stderr}`);
+    const b =
+      process.platform === 'win32'
+        ? spawnSync('npm.cmd run build -w @divide/web', { cwd: GAME_DIR, encoding: 'utf8', shell: true })
+        : spawnSync('npm', ['run', 'build', '-w', '@divide/web'], { cwd: GAME_DIR, encoding: 'utf8' });
+    if (b.error || b.status !== 0) {
+      const details = [b.error?.message, b.stdout, b.stderr].filter(Boolean).join('\n');
+      throw new Error(`Failed to build @divide/web before local server run (exit ${b.status}):\n${details}`);
     }
   }
 
@@ -376,8 +380,9 @@ async function runServerPhase(totalGames: number): Promise<{ results: ServerTabl
       [WRANGLER_JS, 'd1', 'migrations', 'apply', 'divide-stats', '--local', '--persist-to', stateDir],
       { cwd: SERVER_DIR, env, encoding: 'utf8' },
     );
-    if (mig.status !== 0) {
-      throw new Error(`Local D1 migrations failed (exit ${mig.status}):\n${mig.stdout}\n${mig.stderr}`);
+    if (mig.error || mig.status !== 0) {
+      const details = [mig.error?.message, mig.stdout, mig.stderr].filter(Boolean).join('\n');
+      throw new Error(`Local D1 migrations failed (exit ${mig.status}):\n${details}`);
     }
 
     // 2. Start local Worker server on an ephemeral loopback port.
@@ -433,12 +438,15 @@ async function runServerPhase(totalGames: number): Promise<{ results: ServerTabl
     );
 
     // 5. Verify local stats API recorded the finished games.
-    let statsGames: number | null = null;
     const statsRes = await fetch(`${baseUrl}/api/stats`);
-    if (statsRes.ok) {
-      const stats = (await statsRes.json()) as StatsResponse;
-      statsGames = stats.summary.games;
+    if (!statsRes.ok) {
+      throw new Error(`GET /api/stats failed with HTTP ${statsRes.status}`);
     }
+    const stats = (await statsRes.json()) as StatsResponse;
+    if (typeof stats?.summary?.games !== 'number') {
+      throw new Error('GET /api/stats returned unexpected payload (missing numeric summary.games)');
+    }
+    const statsGames = stats.summary.games;
 
     return { results, secs: (Date.now() - t0) / 1000, statsGames };
   } finally {
@@ -501,8 +509,8 @@ if (serverFatal) {
   console.error(`\n[FAIL] Local server phase error: ${serverFatal}`);
   exitCode = 1;
 }
-if (SERVER_GAMES > 0 && !serverFatal && srvFail === 0 && statsGames !== null && statsGames < SERVER_GAMES) {
-  console.error(`\n[FAIL] Local D1 /api/stats recorded ${statsGames} games, expected at least ${SERVER_GAMES}.`);
+if (SERVER_GAMES > 0 && !serverFatal && srvFail === 0 && (statsGames === null || statsGames < SERVER_GAMES)) {
+  console.error(`\n[FAIL] Local D1 /api/stats recorded ${statsGames ?? 'no'} games, expected at least ${SERVER_GAMES}.`);
   exitCode = 1;
 }
 if (allFailures.length > 0) {
