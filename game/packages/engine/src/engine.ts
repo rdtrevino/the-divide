@@ -189,10 +189,10 @@ export function* morning(s: GameState): Gen<void> {
       });
     }
   }
-  // Bounty (V42, In the Morning): name a player; +1 if they lose Glory at the Reaping, -1 if they gain.
+  // Bounty (V45, In the Morning): name a player; +1 if their Choir scored nothing, -1 if it scored.
   for (const p of s.players) {
     if (!hasActive(s, p.seat, H.bounty) || !canActivate(s, p.seat, H.bounty)) continue;
-    const t = yield* chooseOne(s, p.seat, 'bounty.player', 'Bounty: name a player. If they lose Glory at the Reaping, you gain 1; if they gain, you lose 1.', others(s, p.seat).map((o) => seatOpt(s, o.seat)), true);
+    const t = yield* chooseOne(s, p.seat, 'bounty.player', 'Bounty: You may name a player. At the end of the Day, if their Choir scored nothing, gain 1 Glory; if it scored, lose 1 Glory.', others(s, p.seat).map((o) => seatOpt(s, o.seat)), true);
     if (t) yield* activation(s, p.seat, H.bounty, function* () {
       s.day_.bounty[p.seat] = seatFromOpt(t);
       log(s, 'bounty', `${p.name} put a Bounty on ${pname(s, seatFromOpt(t))}.`);

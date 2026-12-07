@@ -1064,6 +1064,40 @@ describe('V44 Advanced pass: Celestials and Events for the current scoring', () 
     reap(z);
     expect(glory(z)).toEqual([4, 0, 0]); // no one who scored less has Glory: all of it from the Pot
   });
+  it('the Echo (V45): cannot copy spent cards, still copies unspent On your turn Host cards', () => {
+    const s = blank(3, [C.echo]);
+    choir(s, 0, H.gabriel);
+    choir(s, 1, H.michael, H.freeWill, H.deliverance, H.sanctuary);
+    choir(s, 2, H.ordeal, H.abaddon, H.confession);
+    altar(s, H.wisdom);
+    const { asked } = drive(s, activationPhase(s, 0), {
+      activate: cel(C.echo),
+      echo: (d) => [d.options.find((o) => o.card === H.confession)!.id],
+    });
+    const echoAsk = asked.find((d) => d.tag === 'echo');
+    expect(echoAsk).toBeDefined();
+    expect(echoAsk!.options.map((o) => o.card)).toEqual([H.sanctuary, H.confession]);
+    expect(s.players[0].glory).toBe(1); // Confession ran
+
+    const onlySpent = blank(3, [C.echo]);
+    choir(onlySpent, 0, H.gabriel);
+    choir(onlySpent, 1, H.michael, H.freeWill, H.deliverance);
+    choir(onlySpent, 2, H.ordeal, H.abaddon);
+    altar(onlySpent, H.wisdom);
+    const { asked: askedOnlySpent } = drive(onlySpent, activationPhase(onlySpent, 0));
+    expect(askedOnlySpent.find((d) => d.tag === 'activate')?.options.some((o) => o.card === C.echo) ?? false).toBe(false);
+  });
+  it('Bounty (V45): morning prompt matches the card text', () => {
+    const s = blank();
+    s.eventDeck = [];
+    choir(s, 0, H.bounty);
+    const { asked } = drive(s, morning(s));
+    const bountyAsk = asked.find((d) => d.tag === 'bounty.player');
+    expect(bountyAsk).toBeDefined();
+    expect(bountyAsk!.prompt).toBe(
+      'Bounty: You may name a player. At the end of the Day, if their Choir scored nothing, gain 1 Glory; if it scored, lose 1 Glory.',
+    );
+  });
   it('Divine Calling: an Exalt earns 1 Glory this Day', () => {
     const s = blank();
     hand(s, 0, H.wisdom);
