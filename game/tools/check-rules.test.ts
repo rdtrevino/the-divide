@@ -5,6 +5,7 @@ import {
   loadRepoInputs,
   type CheckRulesInput,
   type EngineFacts,
+  type Mismatch,
 } from './check-rules-lib';
 
 const CLEAN_CARDS = {
@@ -553,11 +554,12 @@ export const TURN: Record<string, TurnAbility> = {
         rulebook: { file: 'rules/The_Divide_Rulebook_v15.md', content: missingPlayers },
       }),
     );
-    expect(
-      mismatches.some(
-        (m) => m.category === 'counts' && m.subject === 'Player count' && /expected statement not found/i.test(m.message),
-      ),
-    ).toBe(true);
+    const missing = mismatches.find(
+      (m) => m.category === 'counts' && m.subject === 'Player count' && /expected statement not found/i.test(m.message),
+    );
+    expect(missing).toBeDefined();
+    expect(missing!.left.line).toBe(0);
+    expect(formatReport([missing!])).toContain('rules/The_Divide_Rulebook_v15.md (line not found)');
   });
 
   it('reports when an expected rulebook section (Celestials, Events, Rulings) is missing', () => {
@@ -567,11 +569,11 @@ export const TURN: Record<string, TurnAbility> = {
         rulebook: { file: 'rules/The_Divide_Rulebook_v15.md', content: missingEvents },
       }),
     );
-    expect(
-      mismatches.some(
-        (m) => m.category === 'card-existence' && /Events/i.test(m.subject) && /expected.*not found/i.test(m.message),
-      ),
-    ).toBe(true);
+    const missing = mismatches.find(
+      (m) => m.category === 'card-existence' && /Events/i.test(m.subject) && /expected.*not found/i.test(m.message),
+    );
+    expect(missing).toBeDefined();
+    expect(missing!.left.line).toBe(0);
   });
 
   it('reports missing engine bounds instead of silently falling back to hard-coded defaults', () => {
@@ -599,20 +601,67 @@ export const TURN: Record<string, TurnAbility> = {
     expect(formatReport([daysMismatch!])).toContain('(line not found)');
   });
 
-  it('runs cleanly against the real repository files and returns well-formed mismatches', () => {
-    const inputs = loadRepoInputs();
-    const mismatches = checkRules(inputs);
+  // The real-repository tests are report-only: they prove the checker runs on the real files and that every
+  // mismatch it returns is well formed. They must never fail because the rulebook, cards or engine changed,
+  // so they assert no wording, no count of mismatches, and accept a not-found location (line 0).
+  // What a line-0 location looks like is pinned in the fixture tests above.
+  const CATEGORIES = ['card-sync', 'counts', 'card-colors', 'card-existence', 'timing', 'engine-rule', 'rulebook-consistency'];
+
+  function expectWellFormed(inputs: CheckRulesInput, mismatches: Mismatch[]): void {
+    const lineCounts = new Map<string, number>();
+    for (const value of Object.values(inputs)) {
+      if (value && typeof value === 'object' && 'file' in value && 'content' in value) {
+        lineCounts.set(value.file, value.content.split(/\r?\n/).length);
+      }
+    }
     expect(Array.isArray(mismatches)).toBe(true);
     for (const m of mismatches) {
-      expect(m.category.length).toBeGreaterThan(0);
-      expect(m.subject.length).toBeGreaterThan(0);
-      expect(m.message.length).toBeGreaterThan(0);
-      expect(m.left.file.length).toBeGreaterThan(0);
-      expect(m.left.line).toBeGreaterThan(0);
-      expect(m.left.detail.length).toBeGreaterThan(0);
-      expect(m.right.file.length).toBeGreaterThan(0);
-      expect(m.right.line).toBeGreaterThan(0);
-      expect(m.right.detail.length).toBeGreaterThan(0);
+      const label = `[${m.category}] ${m.subject}`;
+      expect(CATEGORIES, label).toContain(m.category);
+      expect(typeof m.subject, label).toBe('string');
+      expect(m.message.length, label).toBeGreaterThan(0);
+      for (const loc of [m.left, m.right]) {
+        expect(lineCounts.has(loc.file), `${label}: ${loc.file} is one of the checked files`).toBe(true);
+        expect(typeof loc.detail, label).toBe('string');
+        // 0 means "not found" (a missing statement, heading or engine anchor); otherwise a real line of that file.
+        expect(Number.isInteger(loc.line), `${label}: ${loc.file} line ${loc.line}`).toBe(true);
+        expect(loc.line, `${label}: ${loc.file}`).toBeGreaterThanOrEqual(0);
+        expect(loc.line, `${label}: ${loc.file}`).toBeLessThanOrEqual(lineCounts.get(loc.file) ?? 0);
+      }
     }
+    // The report must format whatever came back.
+    expect(formatReport(mismatches).length).toBeGreaterThan(0);
+  }
+
+  it('runs cleanly against the real repository files and returns well-formed mismatches', () => {
+    const inputs = loadRepoInputs();
+    expectWellFormed(inputs, checkRules(inputs));
+  });
+
+  it('stays report-only when the real rulebook loses every statement and heading the checker looks for', () => {
+    // Stands in for any rewording of the rulebook: with no text at all, every required statement and
+    // section heading is "not found" (line 0), and that must be reported, not thrown or failed on.
+    const real = loadRepoInputs();
+    const inputs: CheckRulesInput = { ...real, rulebook: { ...real.rulebook, content: '' } };
+    const mismatches = checkRules(inputs);
+    expectWellFormed(inputs, mismatches);
+    const notFound = mismatches.filter((m) => m.left.file === inputs.rulebook.file && m.left.line === 0);
+    expect(notFound.length).toBeGreaterThan(0);
+    expect(formatReport(notFound)).toContain(`${inputs.rulebook.file} (line not found)`);
+  });
+
+  it('stays report-only when the engine anchors the checker reads are gone from the real engine files', () => {
+    // Stands in for an engine refactor that moves or renames what the checker's patterns look for.
+    const real = loadRepoInputs();
+    const inputs: CheckRulesInput = {
+      ...real,
+      engineTs: { ...real.engineTs, content: '' },
+      abilitiesTs: { ...real.abilitiesTs, content: '' },
+      triggersTs: { ...real.triggersTs, content: '' },
+      coreTs: { ...real.coreTs, content: '' },
+      rulesTs: { ...real.rulesTs, content: '' },
+      engineFacts: { ...real.engineFacts, minPlayers: null, maxPlayers: null, baseHandLimit: null, dominionHandLimit: null },
+    };
+    expectWellFormed(inputs, checkRules(inputs));
   });
 });
