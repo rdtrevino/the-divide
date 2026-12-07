@@ -11,6 +11,8 @@ import type { Gen, GameState, Seat } from './types';
 
 export interface TurnAbility {
   once?: 'day';
+  /** Card is discarded when used; spent cards cannot be copied by the Echo. */
+  spent?: true;
   /** Whether the ability has at least one legal use right now. */
   can: (s: GameState, seat: Seat) => boolean;
   run: (s: GameState, seat: Seat) => Gen<void>;
@@ -36,15 +38,16 @@ function* cashStore(s: GameState, seat: Seat, id: string): Gen<void> {
   log(s, id === H.providence ? 'providence' : 'mammon', `${pname(s, seat)} took the ${n} Glory stored on ${cardName(id)} and discarded it.`);
 }
 
-/** Host abilities the Echo can copy (not the Celestial powers). */
+/** Host abilities the Echo can copy (not Celestial powers or spent cards). */
 function repeatable(id: string): boolean {
   const a = TURN[id];
-  return !!a && !a.once;
+  return !!a && !a.once && !a.spent;
 }
 
 export const TURN: Record<string, TurnAbility> = {
   [H.michael]: {
     // V42, spent: discard a card from another player's Choir, then discard Michael.
+    spent: true,
     can: (s, seat) => michaelTargets(s, seat).length > 0,
     *run(s, seat) {
       const t = michaelTargets(s, seat);
@@ -71,6 +74,7 @@ export const TURN: Record<string, TurnAbility> = {
   },
   [H.mammon]: {
     // V42: take the Glory stored on Mammon, then discard it.
+    spent: true,
     can: (s, seat) => storeOf(s, seat, H.mammon) > 0,
     run: (s, seat) => cashStore(s, seat, H.mammon),
   },
@@ -104,6 +108,7 @@ export const TURN: Record<string, TurnAbility> = {
   },
   [H.providence]: {
     // V45: a store. Glory piles up on it each Day Light wins; take it all, then discard it.
+    spent: true,
     can: (s, seat) => storeOf(s, seat, H.providence) > 0,
     run: (s, seat) => cashStore(s, seat, H.providence),
   },
@@ -121,6 +126,7 @@ export const TURN: Record<string, TurnAbility> = {
     },
   },
   [H.ordeal]: {
+    spent: true,
     can: (s, seat) => !s.day_.ordeal.includes(seat),
     *run(s, seat) {
       s.day_.ordeal.push(seat);
@@ -252,6 +258,7 @@ export const TURN: Record<string, TurnAbility> = {
   // ----- once per game
   [H.deliverance]: {
     // V42, spent: swap a card between any two Choirs, then discard Deliverance.
+    spent: true,
     can: (s, seat) => deliverancePairs(s, seat).length > 0,
     *run(s, seat) {
       const pairs = deliverancePairs(s, seat);
@@ -271,6 +278,7 @@ export const TURN: Record<string, TurnAbility> = {
   },
   [H.abaddon]: {
     // V42, spent: replace every Altar card with the top card of the Host deck, then discard Abaddon.
+    spent: true,
     can: (s, seat) => altarAvailable(s, seat).length > 0,
     *run(s, seat) {
       const keep = s.altar.filter((a) => (a.sanctuary !== undefined && a.sanctuary !== seat) || altarShielded(s, a, seat));
@@ -285,6 +293,7 @@ export const TURN: Record<string, TurnAbility> = {
   },
   [H.freeWill]: {
     // V42, spent: take a second action this turn, then discard Free Will.
+    spent: true,
     can: (s, seat) => s.day_.extraAction !== seat,
     *run(s, seat) {
       s.day_.extraAction = seat;
