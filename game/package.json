@@ -16,5 +16,8 @@
     "deploy": "npm run build && npm run deploy:kv -w @divide/server",
     "sim": "npm run sim -w @divide/sim",
     "verify:bots": "tsx tools/sim/verify.ts"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
