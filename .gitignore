@@ -8,3 +8,5 @@ dist/
 sim-report.*
 ledger/hook-events.log
 .claude/worktrees/
+__pycache__/
+*.pyc
