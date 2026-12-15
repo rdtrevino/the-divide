@@ -1,9 +1,9 @@
 # Operating rules for agents
 
-Owner decision, 2026-12-03: agents ship. The Release Manager (OpenBot) runs this repository's checks and the owner-lane guard
+Owner decision, 2026-12-03: agents ship. The Release Manager runs this repository's checks and the owner-lane guard
 on a pull request, reviews it, and merges it when all three pass. A merge to `main` deploys.
 This file wins over any older line in this repository that says the owner merges or signs off.
-The full rules every agent follows are in `rdtrevino/jumpstart`, `openbot/team/shared/RULES.md`, section 1.
+The full rules every agent follows are in `rdtrevino/studio-team`, `RULES.md`, section 1.
 
 ## The three lanes
 
@@ -23,9 +23,9 @@ The Release Manager is the only one that merges, and only when all three pass at
 GitHub Actions minutes are used: the checks run on the studio PC, in the Release Manager's own copy of the repository.
 
 - **The guard** refuses a pull request that touches a path in `.github/owner-paths.txt` or adds migration SQL that
-  drops or deletes data, unless it carries `owner-ok`. Only the owner adds that label. Never add it, and never edit
-  the owner paths.
-- **The gate**, which the Release Manager runs itself: `npm ci`, `npm test` and `npm run build` at the repository root, as
+  drops or deletes data, unless it carries `owner-ok`. The guard is `tools/guard.py` in `rdtrevino/studio-team`. Only the Release
+  Manager adds that label, and only on the owner's yes. Never add it yourself.
+- **The gate**, which the Release Manager runs itself: `npm ci`, `npm test` and `npm run build` in `game/` (`scripts/check.sh` runs them), as
   `.github/workflows/deploy-site.yml` runs them.
 - **The review** against the issue, `CLAUDE.md` and, for a visible change, `DESIGN.md`. Its verdict comment holds
   all three results.
@@ -44,7 +44,7 @@ becomes a decision for the owner.
 | `ready` | An issue Engineer may take now (Engineer checks every two hours) |
 | `high-stakes` | A pull request that needs the Release Manager's security pass and a line in the brief |
 | `needs-owner` | A decision only the owner can make |
-| `owner-ok` | The owner's yes on a pull request in the owner's lane; only the owner adds it |
+| `owner-ok` | The owner's yes on a pull request in the owner's lane; the Release Manager adds it only on the owner's yes |
 | `fix` | The Release Manager sent the pull request back to Engineer |
 | `revert` | A pull request that undoes a release that broke the live site |
 
