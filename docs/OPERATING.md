@@ -25,9 +25,9 @@ GitHub Actions minutes are used: the checks run on the studio PC, in the Release
 - **The guard** refuses a pull request that touches a path in `.github/owner-paths.txt` or adds migration SQL that
   drops or deletes data, unless it carries `owner-ok`. The guard is `tools/guard.py` in `rdtrevino/studio-team`. Only the Release
   Manager adds that label, and only on the owner's yes. Never add it yourself.
-- **The gate**, which the Release Manager runs itself: `npm ci`, `npm test` and `npm run build` in `game/` (`scripts/check.sh` runs them), as
-  `.github/workflows/deploy-site.yml` runs them.
-- **The review** against the issue, `CLAUDE.md` and, for a visible change, `DESIGN.md`. Its verdict comment holds
+- **The gate**, which the Release Manager runs itself: `scripts/check.sh`, which runs `npm ci`, `npm run typecheck`, `npm test`
+  and `npm run build` in `game/`: the steps `.github/workflows/deploy-site.yml` runs, plus the typecheck.
+- **The review** against the issue, `AGENTS.md` and, for a visible change, `DESIGN.md`. Its verdict comment holds
   all three results.
 
 A pull request that changes after a pass waits for a new verdict. GitHub Free cannot enforce this on a private

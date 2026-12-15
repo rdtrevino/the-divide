@@ -28,7 +28,7 @@ done
 grep -qxE '[[:space:]]*@AGENTS\.md[[:space:]]*' CLAUDE.md 2>/dev/null && ok "CLAUDE.md imports AGENTS.md" || bad "CLAUDE.md does not import @AGENTS.md"
 
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
-  cd game
+  cd game || { bad "game/ folder missing"; echo; echo "CHECKS FAILED"; exit 1; }
   if [ "${SKIP_INSTALL:-0}" = "1" ]; then skip "npm ci (SKIP_INSTALL=1)"; else run "npm ci" npm ci; fi
   for s in typecheck test build; do
     run "npm run $s" npm run "$s"

@@ -23,7 +23,7 @@ Where things are: the rules in `rules/`, card data in `cards/`, standing decisio
 ## The gate
 
 Run `scripts/check.sh` (Git Bash) before every push and paste its output in the pull request. It runs, in `game/`,
-`npm ci`, `npm run typecheck`, `npm test` and `npm run build`, the steps
-`.github/workflows/deploy-site.yml` runs before a deploy. `SKIP_INSTALL=1` skips `npm ci` when `node_modules` is
+`npm ci`, `npm run typecheck`, `npm test` and `npm run build`: the steps
+`.github/workflows/deploy-site.yml` runs before a deploy, plus the typecheck, which the workflow does not run. `SKIP_INSTALL=1` skips `npm ci` when `node_modules` is
 current. How pull requests merge, and which paths need the owner's yes, is in `docs/OPERATING.md` and
 `.github/owner-paths.txt`.
