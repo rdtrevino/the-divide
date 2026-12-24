@@ -83,7 +83,8 @@ export function WorldTable(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) 
   useEffect(() => { setSpot(null); setMany([]); }, [d?.id, v.phase, v.day]);
   // On a small screen the cards to choose from may be scrolled away: bring the first one into view. A turn can use any part of the table, so it stays put.
   useEffect(() => { if (d && d.tag !== 'action') root.current?.querySelector('.w-scroll .card.selectable')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [d?.id]);
-  useEffect(() => { setSent(null); }, [snap.error?.n]);
+  // A new error or a changed connection means the last answer may not have arrived: let the player answer again.
+  useEffect(() => { setSent(null); }, [snap.error?.n, snap.conn]);
   useEffect(() => { if (v.phase !== 'ended') setClosed(false); }, [v.phase]);
   useEffect(() => { if (side || window.innerWidth > 1080) setChatSeen(snap.chat.length); }, [snap.chat.length, side]);
 
@@ -183,11 +184,11 @@ export function WorldTable(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) 
               <>
                 <div class="w-altar-head">
                   <h2>The Altar</h2>
-                  <span><b>{needLine}.</b> {v.altar.length ? <>Face up: <b>{signedText(shown.total)}</b>{shown.hidden ? `, plus ${shown.hidden} facedown` : ''}</> : 'Everyone is giving a card'}</span>
+                  <span><b>{needLine}.</b> {v.altar.length ? <>Face up: <b>{signedText(shown.total)}</b>{shown.hidden ? `, plus ${shown.hidden} facedown` : ''}</> : v.phase === 'morning' ? 'Everyone is giving a card' : 'No cards on it now'}</span>
                 </div>
                 <div class="w-row">
                   {v.altar.map((a) => card(a.uid, { kind: 'altar', key: a.key }, { owner: a.by, label: a.uid === null ? 'Facedown Altar card' : undefined, children: a.facedown && a.uid !== null ? <span class="w-known">only you know</span> : undefined }))}
-                  {!v.altar.length && <p class="muted">The Morning gifts will land here facedown.</p>}
+                  {!v.altar.length && v.phase === 'morning' && <p class="muted">The Morning gifts will land here facedown.</p>}
                 </div>
               </>
             )}
