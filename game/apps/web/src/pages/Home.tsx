@@ -1,10 +1,14 @@
 // The front door: start a table or join one by its code.
+import { WORLD_DECK } from '@divide/engine';
 import { useState } from 'preact/hooks';
-import { Card } from '../components/Card';
 import { Site } from '../components/Site';
 import { NameForm, PlayerCode } from '../components/NameField';
 import { clientId, getName } from '../lib/identity';
 import { Link, go } from '../lib/router';
+import { WCard } from '../world/bits';
+
+/** Three cards for the front page. */
+const FAN = ['tree-of-life', 'covenant', 'leviathan'].map((id) => WORLD_DECK.find((c) => c.def.id === id && c.strength > 1)!.uid);
 
 export function Home() {
   const [name, setName] = useState(getName());
@@ -32,13 +36,11 @@ export function Home() {
       <div class="home">
         <div class="home-hero">
           <h1 class="wordmark home-mark">The Divide</h1>
-          <p class="home-lede">A strategy card game of secret sides, played online with friends</p>
-          <p class="home-how">Each player secretly holds a mix of Light and Dark. On your turn you either play a card onto the shared Altar to help one side win the round, or keep it to build your own set of scoring cards. The player with the most points at the end wins.</p>
-          <p class="home-sub">3 or 4 players · 25 to 35 minutes · Free in your browser</p>
+          <p class="home-lede">A strategy card game about one shared world, played online with friends</p>
+          <p class="home-how">Everyone gives cards to keep one world alive, and every card you give is one you could have kept. If the world survives, a Light player wins. If it falls, a Dark player wins. Your side is whichever color you hold more of at the end.</p>
+          <p class="home-sub">3 or 4 players · Playtest rules · Free in your browser</p>
           <div class="home-fan" aria-hidden="true">
-            <Card id="host-uriel" w={190} zoom={false} />
-            <Card id="celestial-the-eclipse" w={206} zoom={false} />
-            <Card id="host-leviathan" w={190} zoom={false} />
+            {FAN.map((uid, i) => <WCard uid={uid} w={i === 1 ? 206 : 190} />)}
           </div>
         </div>
         <div class="home-play panel pad">
@@ -70,9 +72,9 @@ export function Home() {
           <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes</b></Link>
         </div>
         <div class="home-links">
-          <Link href="/cards" class="home-link"><b>Cards</b><span>Every card with its current text.</span></Link>
-          <Link href="/rules" class="home-link"><b>Rules</b><span>The full rules, with a quick reference.</span></Link>
-          <Link href="/stats" class="home-link"><b>Stats</b><span>Which cards win most often in real games.</span></Link>
+          <Link href="/cards" class="home-link"><b>Cards</b><span>Every card in the playtest deck.</span></Link>
+          <Link href="/rules" class="home-link"><b>Rules</b><span>The full playtest rules.</span></Link>
+          <Link href="/stats" class="home-link"><b>Stats</b><span>Classic games only, for now.</span></Link>
         </div>
       </div>
     </Site>

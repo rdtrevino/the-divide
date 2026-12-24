@@ -9,10 +9,13 @@ import { Replay } from './pages/Replay';
 import { Room } from './pages/Room';
 import { Rules } from './pages/Rules';
 import { Stats } from './pages/Stats';
+import { WorldCards } from './world/Cards';
+import { WorldLearn } from './world/Learn';
 import './styles/base.css';
 import './styles/card.css';
 import './styles/pages.css';
 import './styles/table.css';
+import './styles/world.css';
 
 function App() {
   const path = usePath();
@@ -20,9 +23,13 @@ function App() {
   const game = /^\/game\/([0-9a-f-]{36})\/?$/.exec(path);
   let page = <Home />;
   if (room) page = <Room code={room[1].toUpperCase()} />;
-  else if (path.startsWith('/cards')) page = <Cards />;
-  else if (path.startsWith('/rules')) page = <Rules />;
-  else if (path.startsWith('/learn')) page = <Learn />;
+  // The playtest rules are the site's front pages; the classic game keeps its own under /classic.
+  else if (path.startsWith('/cards/classic')) page = <Cards />;
+  else if (path.startsWith('/cards')) page = <WorldCards />;
+  else if (path.startsWith('/rules/classic')) page = <Rules key="classic" classic />;
+  else if (path.startsWith('/rules')) page = <Rules key="world" />;
+  else if (path.startsWith('/learn/classic')) page = <Learn />;
+  else if (path.startsWith('/learn')) page = <WorldLearn />;
   else if (path.startsWith('/stats')) page = <Stats />;
   else if (game) page = <Replay id={game[1]} />;
   return (

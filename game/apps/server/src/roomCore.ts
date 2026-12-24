@@ -1,8 +1,10 @@
 // One game room: seats, the running Game, bots, the turn timer, and what each connection is sent.
 // This file has no Cloudflare dependencies, so it runs in plain Node for tests; room.ts wires it to a Durable Object.
-import { Game, RuleError, learnedAnswer, viewFor, warmLearnedBot, type Decision, type GameConfig, type Input } from '@divide/engine';
 import {
-  DEFAULT_TIMER, TIMER_CHOICES, type ChatLine, type ClientMsg, type RoomOptions, type RoomPublic, type ServerMsg,
+  Game, RuleError, WorldGame, learnedAnswer, viewFor, warmLearnedBot, worldBotAnswer, worldViewFor, type Decision, type GameConfig, type Input,
+} from '@divide/engine';
+import {
+  DEFAULT_TIMER, TIMER_CHOICES, type ChatLine, type ClientMsg, type GameKind, type RoomOptions, type RoomPublic, type ServerMsg,
   type StateMsg,
 } from '@divide/protocol';
 
@@ -41,6 +43,8 @@ export interface Seat {
 
 export interface GameMeta {
   id: string;
+  /** Missing on games stored before the playtest: those are classic. */
+  kind?: GameKind;
   config: GameConfig;
   startedAt: number;
   endedAt?: number;
@@ -122,7 +126,7 @@ const pad = (n: number) => String(n).padStart(6, '0');
 
 export class RoomCore {
   meta: RoomMeta | null = null;
-  game: Game | null = null;
+  game: Game | WorldGame | null = null;
   conns = new Map<string, Conn>();
   private stored: StoredInput[] = [];
   private timers: Timers = { deadlines: {}, botDue: null, quiet: false };
@@ -152,7 +156,7 @@ export class RoomCore {
       this.stored = [...(await this.store.list<StoredInput>('in:')).values()];
       try {
         if (g.engine !== this.hooks.engineVersion && this.meta.status === 'playing') throw new Error('engine changed');
-        this.game = Game.replay(g.config, this.stored.map((r) => r.i));
+        this.game = (g.kind === 'world' ? WorldGame : Game).replay(g.config, this.stored.map((r) => r.i));
       } catch {
         // The saved moves no longer replay (the rules were updated mid-game). Send the table back to the lobby.
         this.game = null;
@@ -165,12 +169,12 @@ export class RoomCore {
     }
   }
 
-  init(code: string, hostClient: string) {
+  init(code: string, hostClient: string, game: GameKind = 'classic') {
     const now = this.hooks.now();
     this.meta = {
       code, createdAt: now, lastActive: now, hostClient, status: 'lobby',
       seats: Array.from({ length: 4 }, () => ({ kind: 'open' as const, name: '' })),
-      options: { advanced: false, timer: DEFAULT_TIMER }, gameNumber: 0, game: null,
+      options: { game, advanced: false, timer: DEFAULT_TIMER }, gameNumber: 0, game: null,
     };
     this.saveMeta();
   }
@@ -315,6 +319,7 @@ export class RoomCore {
       }
       case 'options':
         lobby(); hostOnly();
+        if (msg.game === 'world' || msg.game === 'classic') m.options.game = msg.game;
         if (typeof msg.advanced === 'boolean') m.options.advanced = msg.advanced;
         if (msg.timer !== undefined && (TIMER_CHOICES as readonly number[]).includes(msg.timer)) m.options.timer = msg.timer;
         break;
@@ -360,22 +365,23 @@ export class RoomCore {
   private start() {
     const m = this.need();
     if (m.seats.some((s) => s.kind === 'open')) throw new RoomError('Fill every seat with a player or a bot first, or switch to 3 players.');
-    if (m.seats.length < 3 || m.seats.length > 4) throw new RoomError('The Open Game is for 3 or 4 players.');
+    if (m.seats.length < 3 || m.seats.length > 4) throw new RoomError('The game is for 3 or 4 players.');
     m.seats.forEach((s, i) => (s.name = this.uniqueName(s.name || `Player ${i + 1}`, i)));
+    const kind: GameKind = m.options.game ?? 'classic';
     const config: GameConfig = {
       seed: this.hooks.randomSeed(), mode: 'open',
       players: m.seats.map((s) => ({ name: s.name, isBot: s.kind === 'bot' })),
-      ...(m.options.advanced ? { advanced: true } : {}),
+      ...(kind === 'classic' && m.options.advanced ? { advanced: true } : {}),
     };
     const old = this.stored.map((_, i) => 'in:' + pad(i));
     if (old.length) this.store.delete(old);
     this.stored = [];
-    this.game = new Game(config);
+    this.game = kind === 'world' ? new WorldGame(config) : new Game(config);
     m.gameNumber++;
     m.status = 'playing';
     m.notice = undefined;
     m.game = {
-      id: this.hooks.randomId(), config, startedAt: this.hooks.now(), saved: false, engine: this.hooks.engineVersion,
+      id: this.hooks.randomId(), kind, config, startedAt: this.hooks.now(), saved: false, engine: this.hooks.engineVersion,
       playerKeys: m.seats.map((s) => (s.kind === 'human' ? playerKey(s.name) : null)), timer: m.options.timer,
     };
     for (const s of m.seats) { s.away = false; s.misses = 0; }
@@ -435,7 +441,8 @@ export class RoomCore {
     const before = g.state.seq;
     try {
       // The learned bot (design/bots.md): a fraction of a millisecond a decision; the heuristic's answer on minor ones.
-      g.answer(d.seat, d.id, learnedAnswer(g.state, d));
+      // It only knows the classic game; the shared-world game has its own quick policy.
+      g.answer(d.seat, d.id, g instanceof WorldGame ? worldBotAnswer(g.state, d) : learnedAnswer(g.state, d));
     } catch {
       // A bot should never produce an illegal answer; if it does, take the first legal options so the table is not stuck.
       g.answer(d.seat, d.id, d.options.slice(0, Math.max(1, d.min)).map((o) => o.id));
@@ -471,6 +478,8 @@ export class RoomCore {
     m.status = 'ended';
     gm.endedAt = this.hooks.now();
     this.timers = { deadlines: {}, botDue: null, quiet: false };
+    // The stats describe the classic cards; playtest games are not written to them.
+    if (gm.kind === 'world') return;
     const done: FinishedGame = {
       id: gm.id, roomCode: m.code, config: gm.config, inputs: this.stored.map((r) => r.i),
       auto: this.stored.flatMap((r, i) => (r.auto ? [i] : [])), startedAt: gm.startedAt, endedAt: gm.endedAt,
@@ -569,14 +578,17 @@ export class RoomCore {
     const m = this.need();
     const seat = this.seatOf(conn.clientId);
     const g = this.game;
-    let view = null;
+    let view: StateMsg['view'] = null;
+    let world: StateMsg['world'] = null;
     let logReset = true;
     if (g) {
-      view = viewFor(g.state, seat, this.open());
+      if (g instanceof WorldGame) world = worldViewFor(g.state, seat, this.open());
+      else view = viewFor(g.state, seat, this.open());
+      const shown = (view ?? world)!;
       const sent = this.sent.get(conn.id);
       if (sent && sent.game === m.gameNumber) {
         logReset = false;
-        view.log = view.log.filter((e) => e.seq > sent.seq);
+        shown.log = shown.log.filter((e) => e.seq > sent.seq);
       }
       this.sent.set(conn.id, { game: m.gameNumber, seq: g.state.seq });
     } else this.sent.delete(conn.id);
@@ -589,7 +601,7 @@ export class RoomCore {
     return {
       t: 'state', room: this.publicRoom(),
       you: { seat, isHost: this.isHost(conn.clientId), name: seat !== null ? m.seats[seat].name : conn.name },
-      view, logReset, waiting: [...waiting].map(([s, deadline]) => ({ seat: s, deadline })), now: this.hooks.now(),
+      view, world, logReset, waiting: [...waiting].map(([s, deadline]) => ({ seat: s, deadline })), now: this.hooks.now(),
     };
   }
 

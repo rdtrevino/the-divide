@@ -4,10 +4,8 @@ import { marked } from 'marked';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Site } from '../components/Site';
 import { Link } from '../lib/router';
-import source from '../../../../../rules/The_Divide_Rulebook_v15.md?raw';
-
-// The rulebook's version line is for the designer, not for players.
-const raw = source.replace(/^\*\*Version:\*\*.*\n/m, '');
+import classicSource from '../../../../../rules/The_Divide_Rulebook_v15.md?raw';
+import source from '../../../../../rules/The_Divide_Rulebook_v16.md?raw';
 
 const slug = (text: string) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[*_]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const plain = (md: string) => md.replace(/\*\*|\*|_|`|^#+\s*|^>\s*/gm, '').trim();
@@ -16,7 +14,9 @@ const FOLDED = new Set(['rulings', 'glossary']);
 
 interface Section { id: string; title: string; md: string; html: string }
 
-function parse(): { intro: string; sections: Section[] } {
+function parse(text: string): { intro: string; sections: Section[] } {
+  // The rulebook's version line is for the designer, not for players.
+  const raw = text.replace(/^\*\*Version:\*\*.*\n/m, '');
   const parts = raw.split(/\n(?=## )/);
   const renderer = new marked.Renderer();
   renderer.heading = function ({ tokens, depth }) {
@@ -56,8 +56,8 @@ function search(sections: Section[], q: string): Hit[] {
   return hits.slice(0, 40);
 }
 
-export function Rules() {
-  const { intro, sections } = useMemo(parse, []);
+export function Rules(p: { classic?: boolean }) {
+  const { intro, sections } = useMemo(() => parse(p.classic ? classicSource : source), [p.classic]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Set<string>>(new Set());
   // On phones the contents list folds away; it opens with a tap.
@@ -116,9 +116,10 @@ export function Rules() {
         </nav>
         <article class="prose">
           <div class="rules-intro" dangerouslySetInnerHTML={{ __html: intro }} />
-          <Link href="/learn" class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes</b></Link>
+          <p class="muted">{p.classic ? <>These are the rules of the classic game (V45). <Link href="/rules">Read the playtest rules</Link></> : <>These are the playtest rules. <Link href="/rules/classic">Read the classic rules</Link></>}</p>
+          <Link href={p.classic ? '/learn/classic' : '/learn'} class="learn-cta">New to The Divide? <b>Learn to play in 5 minutes</b></Link>
           <div class="rules-search">
-            <input class="field" type="search" value={q} placeholder="Look up a rule or a card: Tide, Exalt, Mirage…" aria-label="Search the rules" onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+            <input class="field" type="search" value={q} placeholder={p.classic ? 'Look up a rule or a card: Tide, Exalt, Mirage…' : 'Look up a rule or a card: Offer, Evening, Legion…'} aria-label="Search the rules" onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
           </div>
           {searching ? (
             <div class="rules-hits">

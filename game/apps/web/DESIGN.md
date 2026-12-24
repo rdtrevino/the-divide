@@ -105,6 +105,15 @@ The log is a 300px column at the right. At 1080px wide and below it becomes a pa
 - The decision bar is one row, sticky at the bottom, with action buttons stacked icon over label and hints hidden.
 - The top bar takes two lines, and the Tide track gets its own line.
 
+## The shared-world table (playtest)
+
+`src/world/` and `src/styles/world.css`. It uses the same tokens, buttons, top bar, log column and card faces, with a simpler layout: the board scrolls between the top bar and the decision bar, and nothing is fitted.
+
+- **Tap, then act.** Tapping any card reads it in the bar. If it can answer the decision, the bar shows what you can do with it (Offer it, Exalt it, Gather to hand, Gather to Choir).
+- **Strength is always shown.** Every small card carries a chip with its side mark and strength, whatever its size.
+- **The world track** sits in the top bar: five steps, filled violet as the world slides.
+- **Outlook.** Under your cards: the side you hold now, and your points if the world survives or falls.
+
 ## Cards
 
 Card faces follow the printed deck. Every measure on a face is in `em`, and the font size follows the card width, so one design scales from thumbnail to full size.

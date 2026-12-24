@@ -12,3 +12,4 @@ export { baseValue, choirColors, CHOIR_LIMIT } from './core';
 export { playBotGame, type BaseBot } from './autoplay';
 export { DEFAULT_RULES, rulesOf, type CoreRules } from './rules';
 export { personaAnswer, LEVELS, STYLES, type Persona } from './persona';
+export * from './world';

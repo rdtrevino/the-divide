@@ -5,6 +5,7 @@ The online version of The Divide. Everything here is TypeScript.
 | Folder | What it is |
 |---|---|
 | `packages/engine` | The rules engine. Three computer players: the fast heuristic (`bots.ts`); the strong Monte Carlo bot (`mc.ts`), which copies the game, reshuffles what it cannot see, and plays each option forward, as the design lab's bots do; and the learned bot (`learned.ts`), a small network trained on the strong bot that plays the site's bot seats (`design/bots.md`). Deterministic: a game is its config (with a seed) plus the ordered list of player inputs, so any game can be replayed exactly. Every Host, Celestial, and Event ability is implemented here. |
+| `packages/engine/src/world` | The shared-world game (playtest rules, `design/shared-world.md`): its cards, rules, player views and computer players. Separate from the classic game in the rest of the engine. |
 | `tools/sim` | The balance simulator. Plays thousands of all-bot games and reports win rates by Celestial and card. |
 | `tools/distill` | Trains the learned bot from the strong bot's choices (`README.md` there). |
 | `tools/lab` | The rework lab: a fast abstract model for testing core rules with strong bots. |

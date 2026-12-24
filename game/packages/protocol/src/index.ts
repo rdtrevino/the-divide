@@ -1,6 +1,6 @@
 // Messages between the browser and a game room, and the shapes of the stats API.
 // The server only ever sends a player their own GameView (see the engine's viewFor).
-import type { GameView } from '@divide/engine';
+import type { GameView, WorldView } from '@divide/engine';
 
 export type SeatKind = 'open' | 'human' | 'bot';
 
@@ -13,8 +13,13 @@ export interface SeatPublic {
   away: boolean;
 }
 
+/** Which rules a table plays: the shared-world playtest, or the classic game (V45). */
+export type GameKind = 'world' | 'classic';
+
 export interface RoomOptions {
-  /** Advanced game: Celestials and Events. */
+  /** Missing on tables opened before the playtest: those play the classic game. */
+  game?: GameKind;
+  /** Advanced game: Celestials and Events. Classic game only. */
   advanced: boolean;
   /** Seconds a player has for each decision before a bot makes it. */
   timer: number;
@@ -54,7 +59,7 @@ export type ClientMsg =
   | { t: 'stand' }
   | { t: 'seat'; seat: number; kind: 'bot' | 'open' }
   | { t: 'size'; seats: 3 | 4 }
-  | { t: 'options'; advanced?: boolean; timer?: number }
+  | { t: 'options'; advanced?: boolean; timer?: number; game?: GameKind }
   | { t: 'start' }
   | { t: 'answer'; id: number; choice: string[] }
   | { t: 'back' }
@@ -68,6 +73,8 @@ export interface StateMsg {
   you: { seat: number | null; isHost: boolean; name: string };
   /** Your view of the game. `view.log` holds only the entries not sent before, unless `logReset`. */
   view: GameView | null;
+  /** The same for a shared-world game. At most one of `view` and `world` is set. */
+  world: WorldView | null;
   logReset: boolean;
   /** Seats the game is waiting on, with the server time (ms) their time runs out. */
   waiting: { seat: number; deadline: number | null }[];

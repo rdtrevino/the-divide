@@ -285,7 +285,7 @@ async function runServerTable(
             send({ t: 'stand' });
             send({ t: 'size', seats: mode.players });
             for (let seat = 0; seat < mode.players; seat++) send({ t: 'seat', seat, kind: 'bot' });
-            send({ t: 'options', advanced: mode.advanced });
+            send({ t: 'options', game: 'classic', advanced: mode.advanced });
             send({ t: 'start' });
             return;
           }

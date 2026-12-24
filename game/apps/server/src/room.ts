@@ -61,7 +61,7 @@ export class Room extends DurableObject<Env> {
     if (url.pathname.endsWith('/init') && req.method === 'POST') {
       if (core.exists) return new Response('exists', { status: 409 });
       const body = (await req.json()) as { code: string; clientId: string };
-      core.init(body.code, String(body.clientId ?? ''));
+      core.init(body.code, String(body.clientId ?? ''), 'world');
       return Response.json({ code: body.code });
     }
     if (!core.exists) return Response.json({ error: 'No room with that code.' }, { status: 404 });

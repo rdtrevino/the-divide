@@ -9,6 +9,7 @@ import { Link } from '../lib/router';
 import { seatColor } from '../table/bits';
 import { Chat } from '../table/Side';
 import { Table } from '../table/Table';
+import { WorldTable } from '../world/Table';
 
 export function Room(p: { code: string }) {
   const [name, set] = useState(getName());
@@ -53,6 +54,7 @@ function Connected(p: { code: string; name: string; onRename: (n: string) => voi
     );
   }
   if (!snap.state) return <Site><div class="narrow pad muted center">Finding the table…</div></Site>;
+  if (snap.state.room.status !== 'lobby' && snap.state.world) return <WorldTable snap={snap} send={send} />;
   if (snap.state.room.status === 'lobby' || !snap.state.view) return <Lobby snap={snap} send={send} onRename={p.onRename} />;
   return <Table snap={snap} send={send} />;
 }
@@ -66,6 +68,8 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
   const link = `${location.origin}/r/${room.code}`;
   const open = room.seats.filter((s) => s.kind === 'open').length;
   const people = room.seats.filter((s) => s.kind === 'human').length;
+  const classic = room.options.game !== 'world';
+  const learn = classic ? '/learn/classic' : '/learn';
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* the link is shown, it can be copied by hand */ }
   };
@@ -115,7 +119,7 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
               <span class="muted">
                 {open > 0
                   ? `${open} seat${open > 1 ? 's are' : ' is'} empty. Wait for friends, add a bot, or switch to 3 players.`
-                  : `${people} ${people === 1 ? 'person' : 'people'} and ${room.seats.length - people} bot${room.seats.length - people === 1 ? '' : 's'}. ${room.options.advanced ? 'Celestials and the first player are' : 'The first player is'} dealt at random.`}
+                  : `${people} ${people === 1 ? 'person' : 'people'} and ${room.seats.length - people} bot${room.seats.length - people === 1 ? '' : 's'}. ${classic && room.options.advanced ? 'Celestials and the first player are' : 'The first player is'} dealt at random.`}
               </span>
             </div>
           ) : (
@@ -127,6 +131,13 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
         <div class="lobby-side">
           <div class="panel pad">
             <div class="eyebrow">Table settings</div>
+            <div class="setting kinds">
+              <span>Which game</span>
+              <div class="chips">
+                {([['world', 'New rules (playtest)'], ['classic', 'Classic (V45)']] as const).map(([k, label]) => <button class={`chip${classic === (k === 'classic') ? ' on' : ''}`} disabled={!you.isHost} onClick={() => p.send({ t: 'options', game: k })}>{label}</button>)}
+              </div>
+            </div>
+            <p class="muted small">{classic ? 'Secret Light and Dark tokens, and a Tide each Day.' : 'One shared world. If it survives, a Light player wins. If it falls, a Dark player wins.'}</p>
             <div class="setting">
               <span>Players</span>
               <div class="chips">
@@ -140,18 +151,18 @@ function Lobby(p: { snap: RoomSnap; send: (m: ClientMsg) => void; onRename: (n: 
               </select>
             </div>
             <p class="muted small">When a player's time runs out, a bot makes that one choice so the game keeps moving.</p>
-            <label class="check setting">
+            {classic && <><label class="check setting">
               <input type="checkbox" disabled={!you.isHost} checked={!!room.options.advanced} onChange={(e) => p.send({ t: 'options', advanced: (e.target as HTMLInputElement).checked })} />
               Advanced game
             </label>
-            <p class="muted small">Adds Celestials (a power for each player) and Events (a new rule each Day). Leave it off for a first game.</p>
+            <p class="muted small">Adds Celestials (a power for each player) and Events (a new rule each Day). Leave it off for a first game.</p></>}
             {!you.isHost && <p class="muted small">Only the host can change these.</p>}
           </div>
           <div class="panel pad lobby-chat">
             <div class="eyebrow">Table talk</div>
             <Chat chat={p.snap.chat} onSend={(text) => p.send({ t: 'chat', text })} />
           </div>
-          <p class="muted small center">New to the game? <a href="/learn" target="_blank" rel="noopener">Learn to play in 5 minutes</a>, or <a href="/rules" target="_blank" rel="noopener">read the rules</a>.</p>
+          <p class="muted small center">New to the game? <a href={learn} target="_blank" rel="noopener">Learn to play in 5 minutes</a>, or <a href={classic ? '/rules/classic' : '/rules'} target="_blank" rel="noopener">read the rules</a>.</p>
         </div>
         {p.snap.error && <div class="toast" key={p.snap.error.n}>{p.snap.error.message}</div>}
       </div>

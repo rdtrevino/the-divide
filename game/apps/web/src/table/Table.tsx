@@ -128,7 +128,7 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
             <small>{copied ? 'Invite link' : 'Table code'}</small>
             <b>{copied ? 'Copied' : state.room.code}</b>
           </button>
-          <a class="btn quiet small" href="/rules" target="_blank" rel="noopener">Rules</a>
+          <a class="btn quiet small" href="/rules/classic" target="_blank" rel="noopener">Rules</a>
           <button class="btn quiet small side-toggle" onClick={() => setSide(!side)}>
             {side ? 'Table' : 'Log & chat'}{!side && snap.chat.length > chatSeen && <i class="unread" />}
           </button>
