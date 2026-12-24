@@ -206,6 +206,18 @@ describe('abilities during the Day', () => {
     expect(g.state.players[0].choir).toEqual([uid('Hymn', 1)]);
     expect(g.state.discard).toContain(uid('Temptation', 2));
   });
+  it('a Temptation taken by Lilith and Exalted again has already worked today', () => {
+    const t = uid('Temptation', 2);
+    const g = deal({ choirs: [[t], [uid('Lilith', 1), uid('Hymn', 1)], [uid('Covenant', 1)]], hands: [[L(1)], [L(2)], [uid('Michael')]] });
+    give(g, [L(1), L(2), uid('Michael')]);
+    say(g, 0, `tempt:${uid('Hymn', 1)}`);
+    expect(g.state.players[1].hand).toContain(t);
+    say(g, 1, `exalt:${t}`);
+    say(g, 2, 'pass');
+    say(g, 0, 'pass');
+    expect(g.pending[0].seat).toBe(1);
+    expect(g.pending[0].options.filter((o) => o.id.startsWith('tempt'))).toEqual([]);
+  });
   it('Snare draws when another player Gathers; Seraphim when you Exalt a Light card; Leviathan when the world slides', () => {
     const g = deal({ choirs: [[uid('Seraphim', 1)], [uid('Snare', 1)], [uid('Leviathan', 1)]], hands: [[D(3), L(1)], [D(2)], [uid('Azazel')]] });
     give(g, [D(3), D(2), uid('Azazel')]);

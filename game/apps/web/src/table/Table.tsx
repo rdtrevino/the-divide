@@ -52,7 +52,8 @@ export function Table(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) {
   const [sel, setSel] = useState<string[]>([]);
   const [sent, setSent] = useState<number | null>(null);
   useEffect(() => { setSel([]); }, [decision?.id]);
-  useEffect(() => { setSent(null); }, [snap.error?.n]);
+  // A new error or a changed connection means the last answer may not have arrived: let the player answer again.
+  useEffect(() => { setSent(null); }, [snap.error?.n, snap.conn]);
   const busy = decision !== null && sent === decision.id;
   const submit = (choice: string[]) => {
     if (!decision || busy) return;

@@ -109,6 +109,9 @@ function* enter(s: WorldState, seat: Seat, uid: number): WorldGen<void> {
 
 // ---------------------------------------------------------------- the three actions
 
+/** A Temptation that has not worked yet today: one that Lilith took can come back into a Choir the same Day. */
+const readyTemptation = (s: WorldState, seat: Seat) => withAbility(s, seat, 'temptation').find((u) => !s.used.includes(u));
+
 export function actionOptions(s: WorldState, seat: Seat): Option[] {
   const p = s.players[seat];
   const o: Option[] = [];
@@ -120,7 +123,7 @@ export function actionOptions(s: WorldState, seat: Seat): Option[] {
     o.push({ id: `gather:hand:${a.key}`, label: `Gather ${what} into your hand` });
     o.push({ id: `gather:choir:${a.key}`, label: `Gather ${what} into your Choir` });
   }
-  if (withAbility(s, seat, 'temptation').length) {
+  if (readyTemptation(s, seat) !== undefined) {
     for (const q of s.players) if (q.seat !== seat) for (const u of q.choir) if (WORLD_DECK[u].strength === 1) o.push({ id: `tempt:${u}`, label: `Temptation: take ${cardLabel(u)} from ${q.name}'s Choir`, card: String(u), seat: q.seat });
   }
   o.push({ id: 'pass', label: 'Pass' });
@@ -197,7 +200,8 @@ function* turn(s: WorldState, seat: Seat): WorldGen<void> {
   } else if (kind === 'tempt') {
     const uid = Number(a);
     const from = s.players.find((q) => q.choir.includes(uid))!;
-    const t = withAbility(s, seat, 'temptation')[0];
+    const t = readyTemptation(s, seat)!;
+    s.used.push(t);
     log(s, 'gather', `${p.name} takes ${cardLabel(uid)} from ${from.name}'s Choir and discards Temptation`);
     removeFromChoir(s, from.seat, uid, false);
     removeFromChoir(s, seat, t, true);
