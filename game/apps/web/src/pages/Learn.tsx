@@ -60,7 +60,7 @@ const Seat = (p: { n: number; name: string }) => <span class="learn-seat" style=
 
 // ---------------------------------------------------------------- things to try
 
-interface TryProps { onTry: () => void }
+export interface TryProps { onTry: () => void }
 
 const CHOIR_POOL = ['host-michael', 'host-mercy', 'host-gabriel', 'host-moloch', 'host-abaddon', 'host-envy'];
 
@@ -446,7 +446,7 @@ function Ready() {
 
 // ---------------------------------------------------------------- the steps
 
-interface Step {
+export interface Step {
   title: string;
   /** Where the step sits in the game, shown under the step count. */
   part: string;
@@ -641,7 +641,11 @@ const STEPS: Step[] = [
   },
 ];
 
-export function Learn() {
+/** The classic game's lessons. */
+export const Learn = () => <Lessons steps={STEPS} />;
+
+/** Lessons, one step at a time. */
+export function Lessons({ steps: STEPS }: { steps: Step[] }) {
   const fromHash = () => Math.min(STEPS.length - 1, Math.max(0, Number(location.hash.replace('#', '')) - 1 || 0));
   const [i, setI] = useState(fromHash);
   const [tried, setTried] = useState<Record<number, boolean>>({});

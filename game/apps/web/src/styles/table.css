@@ -367,7 +367,7 @@ i.adot { width: 9px; height: 9px; border-radius: 2px; }
   .t-day { flex: 1; }
   .ttrack { order: 9; flex: 1 1 100%; justify-content: space-between; }
   .tide-pip { width: 28px; height: 28px; }
-  .t-top .btn[href='/rules'] { display: none; }
+  .t-top .btn[href='/rules/classic'] { display: none; }
   /* Opponents: one compact strip (name, Glory, counts); their cards open below on request. */
   /* "Show their cards" sits at the left of the row that holds the deck and discard (right), so the two take one row. */
   .opp-toggle { display: inline-flex; order: 1; align-self: flex-start; position: relative; z-index: 2; margin: 2px 0 -2px; min-height: 30px; padding: 2px 10px; }

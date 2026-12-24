@@ -77,7 +77,7 @@ describe('lobby', () => {
     expect(x.last('a').room.seats.map((s) => s.kind)).toEqual(['human', 'human', 'bot']);
     x.core.handle('a', { t: 'options', timer: 120, advanced: true });
     x.core.handle('a', { t: 'options', timer: 7 });
-    expect(x.last('a').room.options).toEqual({ timer: 120, advanced: true });
+    expect(x.last('a').room.options).toEqual({ game: 'classic', timer: 120, advanced: true });
     x.core.handle('a', { t: 'start' });
     expect(x.last('b').room.status).toBe('playing');
     expect(x.last('b').view?.players.length).toBe(3);
@@ -109,7 +109,7 @@ describe('a full game', () => {
     x.core.handle('a', { t: 'start' });
     expect(x.last('w').you.seat).toBe(null);
 
-    const g = () => x.core.game!;
+    const g = () => x.core.game as Game;
     const check = (id: string, seat: number | null) => {
       const v = x.last(id).view as GameView;
       const s = g().state;
@@ -191,7 +191,7 @@ describe('a full game', () => {
     x.core.handle('a', { t: 'start' });
     for (let i = 0; i < 12; i++) {
       const d = x.last('a').view!.decisions[0];
-      if (d) x.core.handle('a', { t: 'answer', id: d.id, choice: botAnswer(x.core.game!.state, d) });
+      if (d) x.core.handle('a', { t: 'answer', id: d.id, choice: botAnswer((x.core.game as Game).state, d) });
       else await x.run(() => x.last('a').view!.decisions.length > 0);
     }
     const before = JSON.stringify(x.core.game!.state);
@@ -236,7 +236,7 @@ describe('the turn timer', () => {
     // Keep the clock running without Robert: after the second miss a bot covers the seat quickly.
     const answerOthers = () => {
       const dd = x.last('b').view!.decisions[0];
-      if (dd) x.core.handle('b', { t: 'answer', id: dd.id, choice: botAnswer(x.core.game!.state, dd) });
+      if (dd) x.core.handle('b', { t: 'answer', id: dd.id, choice: botAnswer((x.core.game as Game).state, dd) });
     };
     let guard = 0;
     while (!x.last('a').room.seats[0].away && guard++ < 500) { answerOthers(); await x.run(() => x.last('b').view!.decisions.length > 0 || x.last('a').room.seats[0].away, 1); }
@@ -250,7 +250,7 @@ describe('the turn timer', () => {
     x.core.handle('a', { t: 'back' });
     expect(x.last('a').room.seats[0].away).toBe(false);
     expect(x.last('a').waiting.find((w) => w.seat === 0)!.deadline).toBe(x.t.now + 90_000);
-    const done = x.core.game!;
+    const done = x.core.game as Game;
     expect(done.inputs.length).toBeGreaterThan(3);
   });
 
@@ -291,5 +291,59 @@ describe('the turn timer', () => {
     expect(x.saved.length).toBe(1);
     expect(x.last('a').room.saved).toBe(true);
     expect([...x.data.keys()].some((k) => k.startsWith('finished:'))).toBe(false);
+  });
+});
+
+describe('the shared-world game', () => {
+  it('plays to the end with a person and bots, shows each seat only its own hand, and is not written to the stats', async () => {
+    const x = table(4242);
+    x.core.init('ABCDE', 'client-a-xxxx', 'world');
+    join(x, 'a', 'Robert');
+    join(x, 'b', 'Ana');
+    x.core.handle('a', { t: 'size', seats: 3 });
+    x.core.handle('a', { t: 'seat', seat: 2, kind: 'bot' });
+    x.core.handle('a', { t: 'start' });
+    const first = x.last('a');
+    expect(first.view).toBe(null);
+    expect(first.world!.players.map((p) => !!p.hand)).toEqual([true, false, false]);
+    expect(first.world!.decisions[0].tag).toBe('gift');
+    x.core.handle('a', { t: 'answer', id: first.world!.decisions[0].id, choice: [first.world!.decisions[0].options[0].id] });
+    expect(x.last('b').world!.altar.length).toBe(0);
+    // Nobody answers again: the clock plays every choice to the end.
+    await x.run(() => x.last('a').room.status === 'ended');
+    const end = x.last('a');
+    expect(end.world!.result).toBeTruthy();
+    expect(end.world!.players.every((p) => !!p.hand)).toBe(true);
+    expect(x.saved.length).toBe(0);
+    x.core.handle('a', { t: 'again' });
+    expect(x.last('a').room.status).toBe('lobby');
+  });
+
+  it('a table that is unloaded picks the game up where it was', async () => {
+    const x = table(99);
+    x.core.init('ABCDE', 'client-a-xxxx', 'world');
+    join(x, 'a', 'Robert');
+    x.core.handle('a', { t: 'size', seats: 3 });
+    for (const seat of [1, 2]) x.core.handle('a', { t: 'seat', seat, kind: 'bot' });
+    x.core.handle('a', { t: 'start' });
+    let steps = 0;
+    await x.run(() => ++steps > 12);
+    const y = table(99, { data: x.data });
+    await y.core.load();
+    join(y, 'a', 'Robert');
+    expect(y.last('a').world!.altar).toEqual(x.last('a').world!.altar);
+    expect(y.last('a').world!.players).toEqual(x.last('a').world!.players);
+  });
+
+  it('the host picks which game the table plays', () => {
+    const x = table();
+    x.core.init('ABCDE', 'client-a-xxxx', 'world');
+    join(x, 'a', 'Robert');
+    x.core.handle('a', { t: 'options', game: 'classic' });
+    expect(x.last('a').room.options.game).toBe('classic');
+    for (const seat of [1, 2, 3]) x.core.handle('a', { t: 'seat', seat, kind: 'bot' });
+    x.core.handle('a', { t: 'start' });
+    expect(x.last('a').world).toBe(null);
+    expect(x.last('a').view!.players.length).toBe(4);
   });
 });

@@ -4,6 +4,17 @@
 
 Robert and friends play the Open Game (3 or 4 players) in the browser, in real time, with computer players in any empty seat. Every finished game is saved to the stats database, and the Stats page shows which cards and Celestials win more or less than their share.
 
+## Two games
+
+A table plays one of two games, chosen by the host in the lobby (`RoomOptions.game`):
+
+| Game | Rules | Engine | Pages |
+|---|---|---|---|
+| **New rules (playtest)**, the default for new tables | `rules/The_Divide_Rulebook_v16.md` | `packages/engine/src/world/` | `/learn`, `/rules`, `/cards` |
+| **Classic (V45)** | `rules/The_Divide_Rulebook_v15.md` | the rest of `packages/engine/src/` | `/learn/classic`, `/rules/classic`, `/cards/classic` |
+
+The room, timer, reconnects and chat are shared. A playtest game is sent as `StateMsg.world` and drawn by `apps/web/src/world/`. It is not written to the stats, has no replay page, and has no Advanced game. The rest of this page describes the classic game where the two differ.
+
 ## Playing
 
 New players: **Learn to play** (https://thedivide.pages.dev/learn) walks through the game in 14 short steps. In its two click-to-try demos the hover preview is off, so it never covers the card being clicked.

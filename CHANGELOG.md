@@ -2,6 +2,13 @@
 
 Older entries name files that have since been removed (design write-ups, simulator reports, archived spreadsheets and rulebook drafts, the V28 print kit); every one of them is in the git history before November 18, 2026.
 
+## The shared world, a playtest core (December 24, 2026)
+
+One shared world that everyone keeps alive or lets fall (`design/shared-world.md`), playable on the site beside the classic game.
+- **Rules:** `rules/The_Divide_Rulebook_v16.md` and its quick guide. Rulebook v15 (V45) is unchanged and is now called the classic game.
+- **Engine:** `packages/engine/src/world/`: a 68-card test deck (20 abilities, 8 plain cards), rules, player views and computer players, with tests.
+- **Site:** the lobby chooses between the new rules (the default for new tables) and Classic. New table, Learn, Rules and Cards pages; the classic ones moved to `/learn/classic`, `/rules/classic` and `/cards/classic`.
+
 ## Core validation (November 19, 2026)
 
 V45 stands; Devotion is held until playtesting (`design/core-validation.md`).

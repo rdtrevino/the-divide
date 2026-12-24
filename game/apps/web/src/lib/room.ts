@@ -82,7 +82,7 @@ export class RoomClient {
 
   private receive(msg: ServerMsg) {
     if (msg.t === 'state') {
-      const incoming = msg.view?.log ?? [];
+      const incoming = (msg.view ?? msg.world)?.log ?? [];
       const log = msg.logReset ? incoming : [...this.snap.log, ...incoming.filter((e) => !this.snap.log.length || e.seq > this.snap.log[this.snap.log.length - 1].seq)];
       this.set({ conn: 'open', state: msg, log, fresh: msg.logReset ? [] : incoming, skew: msg.now - Date.now() });
     } else if (msg.t === 'chat') {
