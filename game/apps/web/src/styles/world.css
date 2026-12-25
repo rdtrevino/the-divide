@@ -119,10 +119,3 @@
   .w-rival .card, .w-rival .slot { --w: 35px; }
   .w-rival .pp-name { font-size: 15.5px; } .w-rival .w-glory b { font-size: 18px; } .w-rival .w-who { gap: 5px; }
 }
-
-/* Learn */
-.wt-learn { --cw: min(96px, calc((100cqi - 80px) / 6)); }
-.wt-learn .w-row { padding-top: 6px; }
-.wt-learn .w-row.big .card { --w: min(190px, calc((100cqi - 60px) / 2)); }
-.wt-learn .card[role='button'] { cursor: pointer; }
-.wt-learn .w-track { justify-content: flex-start; }

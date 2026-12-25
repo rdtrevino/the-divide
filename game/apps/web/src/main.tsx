@@ -10,12 +10,13 @@ import { Room } from './pages/Room';
 import { Rules } from './pages/Rules';
 import { Stats } from './pages/Stats';
 import { WorldCards } from './world/Cards';
-import { WorldLearn } from './world/Learn';
+import { Practice } from './world/lessons/Practice';
 import './styles/base.css';
 import './styles/card.css';
 import './styles/pages.css';
 import './styles/table.css';
 import './styles/world.css';
+import './styles/learn.css';
 
 function App() {
   const path = usePath();
@@ -29,7 +30,7 @@ function App() {
   else if (path.startsWith('/rules/classic')) page = <Rules key="classic" classic />;
   else if (path.startsWith('/rules')) page = <Rules key="world" />;
   else if (path.startsWith('/learn/classic')) page = <Learn />;
-  else if (path.startsWith('/learn')) page = <WorldLearn />;
+  else if (path.startsWith('/learn')) page = <Practice />;
   else if (path.startsWith('/stats')) page = <Stats />;
   else if (game) page = <Replay id={game[1]} />;
   return (
