@@ -31,11 +31,13 @@ const L = (n: number) => uid(n === 2 ? 'Mercy' : 'Wisdom', n);
 const D = (n: number) => uid(n === 2 ? 'Envy' : 'Snare', n);
 
 describe('the shared-world deck', () => {
-  it('has 68 cards: 20 abilities, three copies each, and 8 plain cards, half of them Light', () => {
+  it('has 68 cards: 28 abilities, 20 with three copies and 8 with one, half of them Light', () => {
     expect(WORLD_DECK.length).toBe(68);
     expect(WORLD_DECK.filter((c) => c.def.color === 'light').length).toBe(34);
-    expect(new Set(WORLD_DECK.filter((c) => c.def.ability).map((c) => c.def.id)).size).toBe(20);
-    expect(WORLD_DECK.filter((c) => !c.def.ability).length).toBe(8);
+    const copies = new Map<string, number>();
+    for (const c of WORLD_DECK) copies.set(c.def.ability, (copies.get(c.def.ability) ?? 0) + 1);
+    expect([...copies.values()].filter((n) => n === 3).length).toBe(20);
+    expect([...copies.values()].filter((n) => n === 1).length).toBe(8);
   });
 });
 

@@ -22,7 +22,7 @@ Every card you give is one you could have kept. The cards you keep, in your **Ch
 
 ## What you need
 
-- **68 cards.** Half are Light and half are Dark. Each has a **strength** from 1 to 3, and most have an ability.
+- **68 cards.** Half are Light and half are Dark. Each has a **strength** from 1 to 3 and an ability.
 - **The world track:** a start space and 5 steps toward ruin.
 - **Glory** to keep score, and a few **markers** for Providence and Mammon.
 
@@ -130,7 +130,10 @@ Abilities work only while the card is in your Choir.
 | **Jubilee** | 1, 2, 3 | If the world survives and held on Day 7, each Light card in your Choir is worth 1 more, including this one. |
 | **Cherubim** | 1, 2, 3 | On a dark Day, you choose which card your Choir loses (still a Dark card if you have one). |
 | **Tree of Life** | 1, 1, 2 | If the world survives, worth 1 more for each other Light card in your Choir. |
-| **Mercy, Sanctuary, Gabriel, Michael** | 2, 2, 3, 3 | No ability |
+| **Mercy** | 2 | On a dark Day, gain 1 Glory if you let the player on your right lose nothing. |
+| **Sanctuary** | 2 | On a dark Day, if your Choir is all Light, it loses nothing. |
+| **Gabriel** | 3 | When you Offer, look at a facedown Altar card, and you may turn it face up. |
+| **Michael** | 3 | When you Gather a Dark card, you may discard it and gain 1 Glory. |
 
 ### Dark cards
 
@@ -146,17 +149,24 @@ Abilities work only while the card is in your Choir.
 | **Abaddon** | 1, 2, 3 | Each Evening, adds 1 Dark to the Altar. |
 | **Temptation** | 1, 2, 3 | When you Gather, you may take a strength 1 card from another player's Choir into yours instead. Then discard Temptation. |
 | **Beelzebub** | 1, 1, 2 | On a dark Day, gain 1 Glory for each Light card other players lose from their Choirs. |
-| **Envy, Hubris, Azazel, Moloch** | 2, 2, 3, 3 | No ability |
+| **Envy** | 2 | When you Gather a card another player Offered, gain 1 Glory. |
+| **Hubris** | 2 | On a dark Day, you may pay 1 Glory to lose no card. |
+| **Azazel** | 3 | When you Offer from your hand, you may Offer facedown. |
+| **Moloch** | 3 | When you Gather a Light card, you may discard it and gain 1 Glory. |
 
 ---
 
 ## Rulings
 
 * **A card doesn't react to its own move.** Seraphim doesn't draw when it is Exalted itself, and Martyr doesn't draw when it leaves. Scapegoat is the exception, as its text says. If you discard Seraphim to make room for a Light card you Exalt, it still draws.
-* **Wisdom and Belial** work after your Offer lands. If you Offer the card itself from your Choir, its ability doesn't work.
+* **Wisdom, Gabriel and Belial** work after your Offer lands, in that order. If you Offer the card itself from your Choir, its ability doesn't work.
 * **Belial** looks at any facedown card on the Altar. You may swap it with a card from your hand. The new card stays facedown in the same place.
+* **Gabriel** looks at any facedown card on the Altar. Only you see it, unless you turn it face up. A Morning gift turned face up is still not an Offer, so **Envy** gains nothing for it.
+* **Azazel:** everyone sees that you Offered a card, and you gain your Glory as usual, but only you know which card it is.
+* **Michael and Moloch:** you may Gather a facedown card, look at it, then decide whether to discard it.
+* **Mercy and Hubris:** Mercy's holder decides before Hubris's holder pays. The price is paid in turn order, so Mercy can be lost before it gets to spare anyone. Mercy gains nothing if that player had no card to lose or Sanctuary already sheltered them.
 * **Cherubim** lets you choose the card you lose, but a Dark card still goes first.
-* **Scapegoat** works only when it is the card you lose on a dark Day. You choose the player and the card. The card you choose can't set off another Scapegoat.
+* **Scapegoat** works only when it is the card you lose on a dark Day. You choose the player and the card. The card you choose can't set off another Scapegoat. It can come from a player who was spared or sheltered.
 * **Beelzebub** counts Light cards other players lost this Evening, including to a Scapegoat. It pays only if it is still in your Choir.
 * **Lilith** takes a card discarded from another player's Choir for any reason: making room, a dark Day, Scapegoat or Temptation. It doesn't take an Offered card. If two players have Lilith, the first one to the left of the player who lost the card takes it.
 * **Temptation** counts as your Gather. The card you take goes into your Choir. Temptation is discarded first, so a full Choir needs no other discard.

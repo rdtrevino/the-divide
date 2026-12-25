@@ -37,15 +37,16 @@ function log(s: WorldState, kind: string, text: string, visibility: LogEntry['vi
 const nm = (s: WorldState, seat: Seat) => s.players[seat].name;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** Ask one player one thing. A choice with a single forced answer is made for them. */
-function* ask(s: WorldState, seat: Seat, tag: string, prompt: string, options: Option[], reveal?: string[]): WorldGen<string> {
-  if (options.length === 1) return options[0].id;
+/** Ask one player one thing. A choice with a single forced answer is made for them, unless not being asked would tell the others something. */
+function* ask(s: WorldState, seat: Seat, tag: string, prompt: string, options: Option[], reveal?: string[], always = false): WorldGen<string> {
+  if (options.length === 1 && !always) return options[0].id;
   const d: Decision = { id: ++s.decisionSeq, seat, tag, prompt, options, min: 1, max: 1, ...(reveal ? { reveal } : {}) };
   const [[choice]] = yield [d];
   return choice;
 }
 const cardOption = (uid: number, prefix: string, seat?: Seat): Option => ({ id: `${prefix}:${uid}`, label: cardLabel(uid), card: String(uid), ...(seat !== undefined ? { seat } : {}) });
 const uidIn = (choice: string) => Number(choice.split(':')[1]);
+const yesNo = (yes: string, no: string): Option[] => [{ id: 'yes', label: yes }, { id: 'none', label: no }];
 
 function draw(s: WorldState, seat: Seat, n: number, why: string) {
   const got: number[] = [];
@@ -65,9 +66,12 @@ function gain(s: WorldState, seat: Seat, n: number, why: string) {
   log(s, 'glory', `${nm(s, seat)} gains ${n} Glory (${why})`);
 }
 
+/** Copies of an ability in a Choir that have not worked yet today. */
+export const readyCards = (s: WorldState, seat: Seat, a: Ability) => withAbility(s, seat, a).filter((u) => !s.used.includes(u));
+
 /** Every copy of an ability in a Choir that has not worked yet today works now. Returns how many did. */
 function fire(s: WorldState, seat: Seat, a: Ability): number {
-  const ready = withAbility(s, seat, a).filter((u) => !s.used.includes(u));
+  const ready = readyCards(s, seat, a);
   s.used.push(...ready);
   return ready.length;
 }
@@ -81,7 +85,7 @@ function left(s: WorldState, seat: Seat, uid: number, discarded: boolean) {
   if (martyrs) draw(s, seat, martyrs, 'Martyr');
   if (!discarded) return;
   for (const q of around(s, seat).slice(1)) {
-    const ready = withAbility(s, q, 'lilith').find((u) => !s.used.includes(u));
+    const [ready] = readyCards(s, q, 'lilith');
     if (ready === undefined) continue;
     s.used.push(ready);
     s.players[q].hand.push(uid);
@@ -110,18 +114,26 @@ function* enter(s: WorldState, seat: Seat, uid: number): WorldGen<void> {
 // ---------------------------------------------------------------- the three actions
 
 /** A Temptation that has not worked yet today: one that Lilith took can come back into a Choir the same Day. */
-const readyTemptation = (s: WorldState, seat: Seat) => withAbility(s, seat, 'temptation').find((u) => !s.used.includes(u));
+const readyTemptation = (s: WorldState, seat: Seat): number | undefined => readyCards(s, seat, 'temptation')[0];
+
+/** The ability that may discard a Gathered card of this color: Michael a Dark one, Moloch a Light one. */
+const slayerOf = (uid: number): Ability => (colorOf(uid) === 'dark' ? 'michael' : 'moloch');
+/** A facedown card this player has not looked at. */
+const unseen = (a: WorldAltarCard, seat: Seat) => a.facedown && !a.seen.includes(seat);
 
 export function actionOptions(s: WorldState, seat: Seat): Option[] {
   const p = s.players[seat];
   const o: Option[] = [];
   for (const u of p.hand) o.push({ id: `offer:${u}`, label: `Offer ${cardLabel(u)} from your hand`, card: String(u) });
   for (const u of p.choir) o.push({ id: `offerc:${u}`, label: `Offer ${cardLabel(u)} from your Choir`, card: String(u) });
+  if (readyCards(s, seat, 'azazel').length) for (const u of p.hand) o.push({ id: `offerdown:${u}`, label: `Azazel: Offer ${cardLabel(u)} from your hand facedown`, card: String(u) });
   for (const u of p.hand) o.push({ id: `exalt:${u}`, label: `Exalt ${cardLabel(u)}`, card: String(u) });
   for (const a of s.altar) {
-    const what = a.facedown && !a.seen.includes(seat) ? 'a facedown card' : cardLabel(a.uid);
+    const known = !unseen(a, seat);
+    const what = known ? cardLabel(a.uid) : a.by === null ? 'a facedown card' : `the facedown card ${nm(s, a.by)} Offered`;
     o.push({ id: `gather:hand:${a.key}`, label: `Gather ${what} into your hand` });
     o.push({ id: `gather:choir:${a.key}`, label: `Gather ${what} into your Choir` });
+    if (known && readyCards(s, seat, slayerOf(a.uid)).length) o.push({ id: `gather:discard:${a.key}`, label: `Gather ${what} and discard it for 1 Glory (${colorOf(a.uid) === 'dark' ? 'Michael' : 'Moloch'})` });
   }
   if (readyTemptation(s, seat) !== undefined) {
     for (const q of s.players) if (q.seat !== seat) for (const u of q.choir) if (WORLD_DECK[u].strength === 1) o.push({ id: `tempt:${u}`, label: `Temptation: take ${cardLabel(u)} from ${q.name}'s Choir`, card: String(u), seat: q.seat });
@@ -130,26 +142,44 @@ export function actionOptions(s: WorldState, seat: Seat): Option[] {
   return o;
 }
 
-function* offered(s: WorldState, seat: Seat, uid: number, from: 'hand' | 'Choir'): WorldGen<void> {
-  s.altar.push({ key: ++s.altarSeq, uid, facedown: false, by: seat, seen: [] });
+/** Look at a facedown Altar card of your choice. */
+function* look(s: WorldState, seat: Seat, tag: string, name: string): WorldGen<WorldAltarCard> {
+  const down = s.altar.filter((a) => a.facedown);
+  const options = down.map((a, i) => ({ id: `altar:${a.key}`, label: `Facedown card ${i + 1}${a.by === null ? '' : a.by === seat ? ', your Offer' : `, Offered by ${nm(s, a.by)}`}` }));
+  const key = uidIn(yield* ask(s, seat, tag, `${name}: choose a facedown Altar card to look at`, options));
+  const slot = s.altar.find((a) => a.key === key)!;
+  if (!slot.seen.includes(seat)) slot.seen.push(seat);
+  log(s, 'ability', `${nm(s, seat)} looks at a facedown Altar card (${name})`);
+  log(s, 'ability', `You see ${cardLabel(slot.uid)}`, [seat]);
+  return slot;
+}
+
+function* offered(s: WorldState, seat: Seat, uid: number, from: 'hand' | 'Choir', facedown = false): WorldGen<void> {
+  s.altar.push({ key: ++s.altarSeq, uid, facedown, by: seat, seen: facedown ? [seat] : [] });
   s.players[seat].glory += 1;
-  log(s, 'offer', `${nm(s, seat)} Offers ${cardLabel(uid)} from their ${from} and gains 1 Glory`);
+  if (facedown) {
+    fire(s, seat, 'azazel');
+    log(s, 'offer', `${nm(s, seat)} Offers a card facedown from their hand and gains 1 Glory (Azazel)`);
+    log(s, 'offer', `You Offered ${cardLabel(uid)}`, [seat]);
+  } else log(s, 'offer', `${nm(s, seat)} Offers ${cardLabel(uid)} from their ${from} and gains 1 Glory`);
   if (from === 'Choir') left(s, seat, uid, false);
   const wise = fire(s, seat, 'wisdom');
   if (wise) draw(s, seat, wise, 'Wisdom');
-  for (const b of withAbility(s, seat, 'belial').filter((u) => !s.used.includes(u))) {
-    const down = s.altar.filter((a) => a.facedown);
-    if (!down.length) break;
+  if (s.altar.some((a) => a.facedown) && fire(s, seat, 'gabriel')) {
+    const slot = yield* look(s, seat, 'gabrielLook', 'Gabriel');
+    const turnUp = yield* ask(s, seat, 'gabrielTurn', `Gabriel: this is ${cardLabel(slot.uid)}. Turn it face up for everyone?`, yesNo('Turn it face up', 'Leave it facedown'), [String(slot.uid)]);
+    if (turnUp === 'yes') slot.facedown = false;
+    log(s, 'ability', turnUp === 'yes' ? `${nm(s, seat)} turns it face up: ${cardLabel(slot.uid)}` : `${nm(s, seat)} leaves it facedown`);
+  }
+  for (const b of readyCards(s, seat, 'belial')) {
+    if (!s.altar.some((a) => a.facedown)) break;
     s.used.push(b);
-    const key = uidIn(yield* ask(s, seat, 'belialLook', 'Belial: choose a facedown Altar card to look at', down.map((a, i) => ({ id: `altar:${a.key}`, label: `Facedown card ${i + 1}` }))));
-    const slot = s.altar.find((a) => a.key === key)!;
-    if (!slot.seen.includes(seat)) slot.seen.push(seat);
-    log(s, 'ability', `${nm(s, seat)} looks at a facedown Altar card (Belial)`);
-    log(s, 'ability', `You see ${cardLabel(slot.uid)}`, [seat]);
+    const slot = yield* look(s, seat, 'belialLook', 'Belial');
     const p = s.players[seat];
     if (!p.hand.length) continue;
     const pick = yield* ask(s, seat, 'belialSwap', `Belial: this is ${cardLabel(slot.uid)}. Swap it with a card from your hand?`, [...p.hand.map((u) => cardOption(u, 'card')), { id: 'none', label: 'Leave it' }], [String(slot.uid)]);
-    if (pick === 'none') continue;
+    // A line either way: the numbers on the log lines must not tell the others whether it was swapped.
+    if (pick === 'none') { log(s, 'ability', 'You left it', [seat]); continue; }
     const give = uidIn(pick);
     p.hand[p.hand.indexOf(give)] = slot.uid;
     log(s, 'ability', `You swapped ${cardLabel(give)} for ${cardLabel(slot.uid)}`, [seat]);
@@ -162,15 +192,55 @@ function snares(s: WorldState, seat: Seat) {
   for (const q of around(s, seat).slice(1)) { const k = fire(s, q, 'snare'); if (k) draw(s, q, k, 'Snare'); }
 }
 
+/** Gather an Altar card into hand or Choir, or discard it at once with Michael or Moloch. */
+function* gather(s: WorldState, seat: Seat, slot: WorldAltarCard, to: string): WorldGen<void> {
+  const p = s.players[seat];
+  const { uid } = slot;
+  const slayer = slayerOf(uid);
+  const hidden = unseen(slot, seat);
+  // Into a hand, the holder is asked whatever the card is, because not being asked would tell the others its color.
+  // Into a Choir everyone sees the card anyway.
+  const slayers = readyCards(s, seat, slayer).length;
+  const asks = hidden && (slayers > 0 || (to === 'hand' && (readyCards(s, seat, 'michael').length > 0 || readyCards(s, seat, 'moloch').length > 0)));
+  s.altar.splice(s.altar.indexOf(slot), 1);
+  const from = slot.by === null || slot.by === seat ? '' : `, Offered by ${nm(s, slot.by)},`;
+  const what = slot.facedown ? `a facedown card${from}` : `${cardLabel(uid)}${from}`;
+  if (to === 'hand') {
+    log(s, 'gather', `${p.name} Gathers ${what} into their hand`);
+    if (slot.facedown) log(s, 'gather', `It is ${cardLabel(uid)}`, [seat]);
+  } else if (to === 'discard' || asks) log(s, 'gather', `${p.name} Gathers ${what}`);
+  else log(s, 'gather', `${p.name} Gathers ${what} into their Choir${slot.facedown ? `. It is ${cardLabel(uid)}` : ''}`);
+  if (slot.by !== null && slot.by !== seat) gain(s, seat, fire(s, seat, 'envy'), 'Envy');
+
+  let discards = to === 'discard';
+  if (asks) {
+    const name = slayers ? card(readyCards(s, seat, slayer)[0]).def.name : readyCards(s, seat, 'michael').length ? 'Michael' : 'Moloch';
+    const keep = { id: 'none', label: to === 'hand' ? 'Keep it in your hand' : 'Put it in your Choir' };
+    discards = 'yes' === (yield* ask(s, seat, 'slay',
+      slayers ? `${name}: you Gathered ${cardLabel(uid)}. Discard it and gain 1 Glory?` : `You Gathered ${cardLabel(uid)}. ${name} only discards ${name === 'Michael' ? 'Dark' : 'Light'} cards, so you keep it`,
+      slayers ? [{ id: 'yes', label: 'Discard it, +1 Glory' }, keep] : [keep], [String(uid)], true));
+  }
+  if (discards) {
+    s.discard.push(uid);
+    log(s, 'discard', `${p.name} discards ${cardLabel(uid)}`);
+    gain(s, seat, fire(s, seat, slayer), slayer === 'michael' ? 'Michael' : 'Moloch');
+  } else if (to === 'hand') p.hand.push(uid);
+  else {
+    if (asks) log(s, 'gather', `It is ${cardLabel(uid)}, and it goes into their Choir`);
+    yield* enter(s, seat, uid);
+  }
+  snares(s, seat);
+}
+
 function* turn(s: WorldState, seat: Seat): WorldGen<void> {
   s.active = seat;
   const p = s.players[seat];
   const choice = yield* ask(s, seat, 'action', 'Your turn. Offer, Gather or Exalt one card', actionOptions(s, seat));
   const [kind, a, b] = choice.split(':');
-  if (kind === 'offer') {
+  if (kind === 'offer' || kind === 'offerdown') {
     const uid = Number(a);
     p.hand.splice(p.hand.indexOf(uid), 1);
-    yield* offered(s, seat, uid, 'hand');
+    yield* offered(s, seat, uid, 'hand', kind === 'offerdown');
   } else if (kind === 'offerc') {
     const uid = Number(a);
     p.choir.splice(p.choir.indexOf(uid), 1);
@@ -183,20 +253,7 @@ function* turn(s: WorldState, seat: Seat): WorldGen<void> {
     yield* enter(s, seat, uid);
     if (seraphs) draw(s, seat, seraphs, 'Seraphim');
   } else if (kind === 'gather') {
-    const slot = s.altar.find((x) => x.key === Number(b))!;
-    s.altar.splice(s.altar.indexOf(slot), 1);
-    const from = slot.by === null || slot.by === seat ? '' : `, Offered by ${nm(s, slot.by)},`;
-    if (a === 'hand') {
-      p.hand.push(slot.uid);
-      if (slot.facedown) {
-        log(s, 'gather', `${p.name} Gathers a facedown card into their hand`);
-        log(s, 'gather', `It is ${cardLabel(slot.uid)}`, [seat]);
-      } else log(s, 'gather', `${p.name} Gathers ${cardLabel(slot.uid)}${from} into their hand`);
-    } else {
-      log(s, 'gather', `${p.name} Gathers ${slot.facedown ? 'a facedown card into their Choir. It is ' + cardLabel(slot.uid) : `${cardLabel(slot.uid)}${from} into their Choir`}`);
-      yield* enter(s, seat, slot.uid);
-    }
-    snares(s, seat);
+    yield* gather(s, seat, s.altar.find((x) => x.key === Number(b))!, a);
   } else if (kind === 'tempt') {
     const uid = Number(a);
     const from = s.players.find((q) => q.choir.includes(uid))!;
@@ -235,11 +292,33 @@ function* morning(s: WorldState): WorldGen<void> {
   log(s, 'gift', `Everyone gives a card. ${plural(gifts.length, 'facedown card')} on the Altar`);
 }
 
+/** Whether this Choir loses nothing on a dark Day: Sanctuary first, then the left neighbour's Mercy, then the player's own Hubris. */
+function* letOff(s: WorldState, seat: Seat): WorldGen<boolean> {
+  const p = s.players[seat];
+  if (p.choir.every((u) => colorOf(u) === 'light') && fire(s, seat, 'sanctuary')) {
+    log(s, 'ability', `${p.name}'s Choir is all Light, so it loses nothing (Sanctuary)`);
+    return true;
+  }
+  const kind = (seat + 1) % s.players.length;
+  if (readyCards(s, kind, 'mercy').length && 'yes' === (yield* ask(s, kind, 'mercy', `Mercy: let ${p.name} lose nothing on this dark Day, and gain 1 Glory?`, yesNo(`Let ${p.name} lose nothing, +1 Glory`, `${p.name} loses a card`)))) {
+    log(s, 'ability', `${nm(s, kind)} lets ${p.name} lose nothing`);
+    gain(s, kind, fire(s, kind, 'mercy'), 'Mercy');
+    return true;
+  }
+  if (p.glory > 0 && readyCards(s, seat, 'hubris').length && 'yes' === (yield* ask(s, seat, 'hubris', 'Hubris: pay 1 Glory so your Choir loses no card on this dark Day?', yesNo('Pay 1 Glory, lose no card', 'Lose a card')))) {
+    fire(s, seat, 'hubris');
+    p.glory -= 1;
+    log(s, 'ability', `${p.name} pays 1 Glory to lose no card (Hubris)`);
+    return true;
+  }
+  return false;
+}
+
 function* darkLosses(s: WorldState): WorldGen<void> {
   const lightLost = s.players.map(() => 0);
   for (const seat of around(s, s.first)) {
     const options = canLose(s, seat);
-    if (!options.length) continue;
+    if (!options.length || (yield* letOff(s, seat))) continue;
     const own = withAbility(s, seat, 'cherubim').length > 0;
     const picker = own ? seat : (seat + 1) % s.players.length;
     const who = own ? 'your' : `${nm(s, seat)}'s`;

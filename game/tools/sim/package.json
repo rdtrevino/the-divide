@@ -6,7 +6,7 @@
   "scripts": {
     "sim": "tsx sim.ts",
     "verify": "tsx verify.ts",
-    "test": "tsx --test verify.test.ts",
+    "test": "tsx --test verify.test.ts world/sim.test.ts",
     "typecheck": "tsc -p tsconfig.verify.json --noEmit"
   },
   "dependencies": { "@divide/engine": "0.1.0" },

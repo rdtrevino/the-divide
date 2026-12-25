@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { botAnswer, Game, type GameView } from '@divide/engine';
+import { botAnswer, Game, WORLD_DECK, type GameView, type WorldGame } from '@divide/engine';
 import type { ServerMsg, StateMsg } from '@divide/protocol';
 import { AWAY_DELAY, DISCONNECTED_GRACE, RoomCore, type FinishedGame, type Hooks, type Store } from '../src/roomCore';
 import { buildRows } from '../src/stats';
@@ -317,6 +317,57 @@ describe('the shared-world game', () => {
     expect(x.saved.length).toBe(0);
     x.core.handle('a', { t: 'again' });
     expect(x.last('a').room.status).toBe('lobby');
+  });
+
+  it('keeps a facedown Offer and what Gabriel saw between the right seat and the server', () => {
+    const x = table(77);
+    x.core.init('ABCDE', 'client-a-xxxx', 'world');
+    const ids = ['a', 'b', 'c'];
+    ids.forEach((id) => join(x, id, id.toUpperCase()));
+    x.core.handle('a', { t: 'size', seats: 3 });
+    x.core.handle('a', { t: 'start' });
+    const world = (id: string) => x.last(id).world!;
+    const s = (x.core as unknown as { game: WorldGame }).game.state;
+    const uidOf = (name: string, strength: number) => WORLD_DECK.find((c) => c.def.id === name && c.strength === strength)!.uid;
+    const azazel = uidOf('azazel', 3), gabriel = uidOf('gabriel', 3);
+    for (const zone of [s.deck, ...s.players.flatMap((p) => [p.choir])]) for (const u of [azazel, gabriel]) if (zone.includes(u)) zone.splice(zone.indexOf(u), 1);
+    // The first player holds Azazel and the next one Gabriel. Hands stay as dealt, because the gifts are already being asked for.
+    const order = [0, 1, 2].map((i) => (s.first + i) % 3);
+    const [off, gab, third] = order.map((seat) => ids[seat]);
+    for (const p of s.players) p.hand = p.hand.filter((u) => u !== azazel && u !== gabriel);
+    s.players[order[0]].choir = [azazel];
+    s.players[order[1]].choir = [gabriel];
+    s.players[order[2]].choir = [];
+    const answer = (id: string, choice: string) => x.core.handle(id, { t: 'answer', id: world(id).decisions[0].id, choice: [choice] });
+    for (const id of ids) answer(id, `card:${s.players[ids.indexOf(id)].hand[0]}`);
+    const uid = s.players[order[0]].hand[0];
+    const name = new RegExp(WORLD_DECK[uid].def.name);
+    const slotFor = (id: string) => world(id).altar.find((a) => a.by === order[0])!;
+    const told = (id: string) => (x.inbox.get(id) ?? []).flatMap((m) => (m.t === 'state' && m.world ? m.world.log : [])).map((e) => e.text);
+
+    answer(off, `offerdown:${uid}`);
+    expect(slotFor(off)).toMatchObject({ uid, facedown: true });
+    for (const id of [gab, third]) {
+      expect(slotFor(id)).toMatchObject({ uid: null, facedown: true, by: order[0] });
+      expect(told(id).some((t) => /facedown from their hand/.test(t))).toBe(true);
+      expect(told(id).some((t) => name.test(t))).toBe(false);
+    }
+
+    const give = s.players[order[1]].hand.find((u) => !['wisdom', 'belial'].includes(WORLD_DECK[u].def.id))!;
+    answer(gab, `offer:${give}`);
+    expect(world(gab).decisions[0].tag).toBe('gabrielLook');
+    answer(gab, `altar:${slotFor(gab).key}`);
+    expect(world(gab).decisions[0]).toMatchObject({ tag: 'gabrielTurn', reveal: [String(uid)] });
+    expect(slotFor(gab).uid).toBe(uid);
+    // The third player learns that Gabriel looked, and who is being waited for, but not the card or the question.
+    expect(slotFor(third).uid).toBe(null);
+    expect(world(third).decisions).toEqual([]);
+    expect(x.last(third).waiting).toEqual([{ seat: order[1], deadline: expect.anything() }]);
+    expect(told(third).some((t) => /looks at a facedown Altar card/.test(t))).toBe(true);
+    expect(told(third).some((t) => name.test(t))).toBe(false);
+
+    answer(gab, 'yes');
+    expect(slotFor(third)).toMatchObject({ uid, facedown: false, by: order[0] });
   });
 
   it('a table that is unloaded picks the game up where it was', async () => {
