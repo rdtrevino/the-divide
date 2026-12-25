@@ -432,7 +432,7 @@ export function create(seed: number, n: number): S {
 
 export const B = { ability: 0.27, world: 17.5, light: 0.81, later: 0.41, gift: 0.36, offer: 1.3, full: 0.57, match: 0.26, keep: 0.4, own: 0.62, blind: 1.3, slide: 0.59 };
 /** What the policy expects of the new cards. `glory`: worth of 1 Glory; `hidden`: signed strength of a facedown Offer. */
-export const N = { glory: 1, hidden: -0.6, spare: 0.35, noise: 0.3 };
+export const N = { glory: 1, hidden: -0.3, spare: 0.35, noise: 0.3 };
 const logistic = (x: number) => 1 / (1 + Math.exp(-x));
 
 let cQ = 0, cChoir = 0, cLean = 0, cKnow = 0, cLight = 0, cTree = 0, cJub = 0, cLeg = 0, cSize = 0, cLeft = 0;

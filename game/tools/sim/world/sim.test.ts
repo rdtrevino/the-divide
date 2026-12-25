@@ -110,7 +110,7 @@ const dark = (s: S) => losses(s, 0, [0, 0, 0]);
 
 describe('the proposed abilities', () => {
   it('Mercy: spares the player on the right for 1 Glory', () => {
-    applyDeck('first');
+    applyDeck('proposed');
     const s = table([['Mercy'], [], ['Wisdom', 'Envy']]); // seat 0 sits to the left of seat 2
     s.first = 2; // the price is paid from the first player on
     const seen = script([1], () => dark(s));
@@ -120,18 +120,18 @@ describe('the proposed abilities', () => {
     assert.equal(s.choir[0].length, 0); // Mercy itself is still lost
   });
   it('Sanctuary: an all-Light Choir loses nothing, a mixed one does', () => {
-    applyDeck('first');
+    applyDeck('proposed');
     const s = table([['Sanctuary', 'Wisdom'], [], []]);
     script([], () => dark(s));
     assert.equal(s.choir[0].length, 2);
-    applyDeck('first');
+    applyDeck('proposed');
     const t = table([['Sanctuary', 'Envy'], [], []]);
     script([], () => dark(t));
     assert.deepEqual(t.choir[0], [id('Sanctuary')]);
   });
   it('Gabriel: an Offer shows its player a facedown card, and the table only if they say so', () => {
     for (const tell of [1, 0]) {
-      applyDeck('third');
+      applyDeck('proposed');
       const s = table([['Gabriel'], [], []], [['Wisdom'], [], []]);
       const k = altar(s, 'Lilith', -1); altar(s, 'Hymn', -1);
       script([ACT.offer * 1000 + id('Wisdom'), k, tell], () => turn(s, 0));
@@ -141,7 +141,7 @@ describe('the proposed abilities', () => {
   });
   it('Michael and Moloch: discard a Gathered card of the right color for 1 Glory', () => {
     for (const [card, prey, other] of [['Michael', 'Lilith', 'Hymn'], ['Moloch', 'Hymn', 'Lilith']]) {
-      applyDeck('first');
+      applyDeck('proposed');
       const s = table([[card], [], []]);
       const k = altar(s, prey, 1), no = altar(s, other, 1);
       const seen = script([ACT.slay * 1000 + k], () => turn(s, 0));
@@ -151,7 +151,7 @@ describe('the proposed abilities', () => {
     }
   });
   it('Michael: a facedown Gather may be discarded once it is seen', () => {
-    applyDeck('first');
+    applyDeck('proposed');
     const s = table([['Michael'], [], []]);
     const k = altar(s, 'Lilith', -1);
     script([ACT.uHand * 1000 + k, 1], () => turn(s, 0));
@@ -159,38 +159,38 @@ describe('the proposed abilities', () => {
     assert.equal(s.hand[0].length, 0);
   });
   it("Envy: 1 Glory for taking another player's Offer, not a gift or your own, once a Day", () => {
-    applyDeck('third');
+    applyDeck('proposed');
     const s = table([['Envy'], [], []]);
     const gift = altar(s, 'Lilith', -1), own = altar(s, 'Hymn', 0), one = altar(s, 'Snare', 1), two = altar(s, 'Martyr', 2);
     script([ACT.uHand * 1000 + gift, ACT.gHand * 1000 + own, ACT.gHand * 1000 + one, ACT.gHand * 1000 + two], () => { turn(s, 0); turn(s, 0); assert.equal(s.glory[0], 3); turn(s, 0); turn(s, 0); });
     assert.equal(s.glory[0], 4);
   });
   it('Hubris: pays 1 Glory to lose nothing, and cannot without Glory', () => {
-    applyDeck('first');
+    applyDeck('proposed');
     const s = table([['Hubris'], [], []]);
     script([1], () => dark(s));
     assert.equal(s.choir[0].length, 1);
     assert.equal(s.glory[0], 2);
-    applyDeck('first');
+    applyDeck('proposed');
     const t = table([['Hubris'], [], []]);
     t.glory = [0, 3, 3];
     script([], () => dark(t));
     assert.equal(t.choir[0].length, 0);
   });
   it('Azazel: one facedown Offer a Day, known only to the player who made it', () => {
-    applyDeck('first');
+    applyDeck('proposed');
     const s = table([['Azazel'], [], []], [['Wisdom', 'Lilith'], [], []]);
     const seen = script([ACT.offerDown * 1000 + id('Lilith'), 6000], () => { turn(s, 0); turn(s, 0); });
     assert.deepEqual([s.aDown[0], s.aSeen[0], s.glory[0]], [1, 1, 4]);
     assert.ok(!seen[1].opts.some((x) => Math.floor(x / 1000) === ACT.offerDown));
   });
   it('plays whole games with Monte Carlo players and all eight abilities', () => {
-    applyDeck('third');
+    applyDeck('proposed');
     for (let i = 0; i < 4; i++) { const { s } = playGame(40 + i, 3, [{ playouts: 2, halving: true, margin: 1, prior: 0.02, giftTilt: 0, hideTilt: 0 }, null, null]); assert.equal(new Set([...s.deck, ...s.disc, ...s.aU, ...s.hand.flat(), ...s.choir.flat()]).size, 68); }
     applyDeck('today');
   });
   it('plays whole games with each set of eight, and loses no card', () => {
-    for (const deck of ['first', 'second', 'third']) {
+    for (const deck of ['draft', 'runnersUp', 'proposed']) {
       applyDeck(deck);
       for (let i = 0; i < 200; i++) {
         const { s } = playGame(9000 + i, 3 + (i % 2), [null, null, null, null]);

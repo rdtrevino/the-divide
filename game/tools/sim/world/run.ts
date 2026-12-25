@@ -61,7 +61,8 @@ const t0 = Date.now();
 const rows = await pmap(games, (g) => {
   const special = g % n;
   // The same deal for every place of the odd seat or the planted cards, and with `mix` for both settings of each ability.
-  const block = Math.floor(g / (o.mix ? 2 * n : n)), was: { seat: number; on: boolean }[] = [];
+  // With nothing to move round, every game is a new deal.
+  const block = plants.length || odd !== undefined ? Math.floor(g / (o.mix ? 2 * n : n)) : g, was: { seat: number; on: boolean }[] = [];
   const { s, stats, first } = playGame(seed0 * 1000003 + block * 7, n, Array.from({ length: n }, (_, p) => (p === special && odd !== undefined ? odd : table)), plants.length ? planter(seed0 * 1009 + block, g % n, Math.floor(g / n) % 2 === 1, was) : undefined);
   const l3 = stats.leader3, lead = l3 ? l3.map((x, p) => (x === Math.max(...l3) ? p : -1)).filter((p) => p >= 0) : [];
   return {
