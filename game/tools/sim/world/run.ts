@@ -1,8 +1,8 @@
 // Play many shared-world games and report the measures of design/shared-world.md.
 //   npx tsx run.ts <players> <games> [key=value ...]
-// deck=     today | a set from cards.ts | Card:ability[:amount],...   which plain cards get which ability
+// deck=     built (the engine's) | plain (the eight without abilities) | a set from cards.ts | Card:ability[:amount],...   changes to the eight one-copy cards
 // brain=    policy | study | strong | main      who plays; seat0= sets a different player in one (rotating) seat
-// plant=    Card,... | plain   those cards start in Choirs, moving round the seats; `planted` is their holders' share of wins
+// plant=    Card,... | eight   those cards start in Choirs, moving round the seats; `planted` is their holders' share of wins
 // mix=1     each planted card has its ability in half the games, on the same deals: `without -> with, difference`
 // seed=, playouts=, out=file.jsonl, and worth.<ability>=x, N.<key>=x to change what the policy believes
 import { appendFileSync } from 'node:fs';
@@ -12,12 +12,12 @@ import { WORLD_RULES as R } from '@divide/engine';
 import { A, AB, B, BASE_AB, DECK, FIRST_NEW, LIGHT, N, NAME, STR, STUDY, WORTH, playGame, rand, type Ab, type Mc, type S } from './sim';
 
 export const STRONG: Mc = { playouts: 20, halving: true, margin: 0.5, prior: 0.01, giftTilt: 0.12, hideTilt: -0.12 };
-/** The player used for the results: on today's deck its games come closest to the study's (design/plain-card-abilities.md). */
+/** The player used for the results: on the plain deck its games come closest to the study's (design/plain-card-abilities.md). */
 export const MAIN: Mc = { playouts: 5, halving: true, margin: 1, prior: 0.02, giftTilt: 0, hideTilt: 0 };
 const [nArg, gArg, ...rest] = process.argv.slice(2);
 const n = Number(nArg), games = Number(gArg);
 const o: Record<string, string> = Object.fromEntries(rest.map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }));
-applyDeck(o.deck ?? 'today');
+applyDeck(o.deck ?? 'built');
 for (const [k, v] of Object.entries(o)) {
   if (k.startsWith('worth.')) WORTH[A[k.slice(6) as Ab]] = Number(v);
   if (k.startsWith('N.')) (N as Record<string, number>)[k.slice(2)] = Number(v);
@@ -32,7 +32,7 @@ function brain(name: string): Mc | null {
 }
 const table = brain(o.brain ?? 'main'), odd = o.seat0 ? brain(o.seat0) : undefined;
 const seed0 = Number(o.seed ?? 1);
-const plants = o.plant === 'plain' ? NAME.flatMap((_, u) => (BASE_AB[u] ? [] : [u])) : (o.plant ?? '').split(',').filter(Boolean).map((x) => NAME.indexOf(x));
+const plants = o.plant === 'eight' ? NAME.flatMap((_, u) => (BASE_AB[u] >= FIRST_NEW ? [u] : [])) : (o.plant ?? '').split(',').filter(Boolean).map((x) => NAME.indexOf(x));
 if (plants.some((u) => u < 0)) throw new Error(`No card ${o.plant}`);
 const full = AB.slice();
 
@@ -105,7 +105,7 @@ plants.forEach((u, i) => {
   planted[NAME[u]] = o.mix ? `${mean(off).toFixed(3)} -> ${mean(on).toFixed(3)}  ${(mean(on) - mean(off)).toFixed(3)} ±${Math.hypot(se(on), se(off)).toFixed(3)}` : `${mean(on).toFixed(3)} ±${se(on).toFixed(3)}`;
 });
 const out = {
-  n, games, deck: o.deck ?? 'today', args: rest.join(' '), secs: r3(secs),
+  n, games, deck: o.deck ?? 'built', args: rest.join(' '), secs: r3(secs),
   falls: r3(mean(rows.map((r) => r.fell))),
   offer: r3((acts[0] + acts[1] + acts[7]) / all), gather: r3((acts[3] + acts[4] + acts[5] + acts[9] + acts[10] + acts[11]) / all), exalt: r3(acts[2] / all), pass: r3(acts[6] / all),
   noWinner: r3(1 - won.length / rows.length), slides: r3(mean(rows.map((r) => r.slides))), days: r3(mean(rows.map((r) => r.days))),

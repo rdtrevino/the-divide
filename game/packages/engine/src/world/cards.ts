@@ -1,24 +1,23 @@
-// The cards of the shared-world game (playtest rules, December 2026): 20 abilities, three copies each, and 8 plain cards.
-// Strengths and texts are the ones measured in design/shared-world.md. Art is reused from the printed deck.
+// The cards of the shared-world game (playtest rules, December 2026): 28 abilities, 20 with three copies and 8 with one.
+// Strengths and texts are the ones measured in design/shared-world.md and design/plain-card-abilities.md. Art is reused from the printed deck.
 
 export type Color = 'light' | 'dark';
 export type Ability =
   | 'providence' | 'covenant' | 'martyr' | 'wisdom' | 'knowledge' | 'seraphim' | 'hymn' | 'jubilee' | 'cherubim' | 'tree-of-life'
-  | 'mammon' | 'scapegoat' | 'leviathan' | 'belial' | 'lilith' | 'snare' | 'legion' | 'abaddon' | 'temptation' | 'beelzebub';
+  | 'mammon' | 'scapegoat' | 'leviathan' | 'belial' | 'lilith' | 'snare' | 'legion' | 'abaddon' | 'temptation' | 'beelzebub'
+  | 'mercy' | 'sanctuary' | 'gabriel' | 'michael' | 'envy' | 'hubris' | 'azazel' | 'moloch';
 
 export interface WorldDef {
-  id: string;
+  id: Ability;
   name: string;
   color: Color;
-  /** Rules text, or empty for a plain card. */
   text: string;
-  ability: Ability | null;
+  ability: Ability;
   /** The strength of each copy in the deck. */
   copies: number[];
 }
 
 const def = (color: Color, id: Ability, name: string, copies: number[], text: string): WorldDef => ({ id, name, color, text, ability: id, copies });
-const plain = (color: Color, id: string, name: string, strength: number): WorldDef => ({ id, name, color, text: '', ability: null, copies: [strength] });
 
 export const WORLD_DEFS: WorldDef[] = [
   def('light', 'providence', 'Providence', [1, 1, 2], 'Each Evening the world holds, put a marker on this card, up to 3. If the world survives, each marker is worth 1.'),
@@ -41,8 +40,14 @@ export const WORLD_DEFS: WorldDef[] = [
   def('dark', 'abaddon', 'Abaddon', [1, 2, 3], 'Each Evening, adds 1 Dark to the Altar.'),
   def('dark', 'temptation', 'Temptation', [1, 2, 3], "When you Gather, you may take a strength 1 card from another player's Choir into yours instead. Then discard Temptation."),
   def('dark', 'beelzebub', 'Beelzebub', [1, 1, 2], 'On a dark Day, gain 1 Glory for each Light card other players lose from their Choirs.'),
-  plain('light', 'mercy', 'Mercy', 2), plain('light', 'sanctuary', 'Sanctuary', 2), plain('light', 'gabriel', 'Gabriel', 3), plain('light', 'michael', 'Michael', 3),
-  plain('dark', 'envy', 'Envy', 2), plain('dark', 'hubris', 'Hubris', 2), plain('dark', 'azazel', 'Azazel', 3), plain('dark', 'moloch', 'Moloch', 3),
+  def('light', 'mercy', 'Mercy', [2], 'On a dark Day, gain 1 Glory if you let the player on your right lose nothing.'),
+  def('light', 'sanctuary', 'Sanctuary', [2], 'On a dark Day, if your Choir is all Light, it loses nothing.'),
+  def('light', 'gabriel', 'Gabriel', [3], 'When you Offer, look at a facedown Altar card, and you may turn it face up.'),
+  def('light', 'michael', 'Michael', [3], 'When you Gather a Dark card, you may discard it and gain 1 Glory.'),
+  def('dark', 'envy', 'Envy', [2], 'When you Gather a card another player Offered, gain 1 Glory.'),
+  def('dark', 'hubris', 'Hubris', [2], 'On a dark Day, you may pay 1 Glory to lose no card.'),
+  def('dark', 'azazel', 'Azazel', [3], 'When you Offer from your hand, you may Offer facedown.'),
+  def('dark', 'moloch', 'Moloch', [3], 'When you Gather a Light card, you may discard it and gain 1 Glory.'),
 ];
 
 /** One physical card. Its number (`uid`) is its place in WORLD_DECK. */

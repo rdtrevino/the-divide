@@ -1,18 +1,10 @@
-// Candidate abilities for the eight plain cards, with the text a player would read. The switches are in sim.ts.
-import { A, AB, AMT, BASE_AB, NAME, type Ab } from './sim';
+// Other abilities for the eight one-copy cards, tried in design/plain-card-abilities.md. The switches are in sim.ts; the built texts are in the engine.
+import { A, AB, AMT, BASE_AB, FIRST_NEW, NAME, type Ab } from './sim';
 
 export const TEXTS: Partial<Record<Ab, string>> = {
-  spare: 'On a dark Day, gain 1 Glory if you let the player on your right lose nothing.',
   lock: 'When you Offer a card, no one else may Gather it.',
   reveal: 'When you Offer, turn a facedown Altar card face up.',
-  herald: 'When you Offer, look at a facedown Altar card, and you may turn it face up.',
-  slayDark: 'When you Gather a Dark card, you may discard it and gain 1 Glory.',
-  covet: 'When you Gather a card another player Offered, gain 1 Glory.',
-  defy: 'On a dark Day, you may pay 1 Glory to lose no card.',
-  hide: 'When you Offer from your hand, you may Offer facedown.',
-  slayLight: 'When you Gather a Light card, you may discard it and gain 1 Glory.',
   charity: 'When another player Gathers a card you Offered, gain 1 Glory.',
-  pure: 'On a dark Day, if your Choir is all Light, it loses nothing.',
   peek: "When you Offer, look at a random card in another player's hand.",
   guard: 'On a dark Day, take the card your Choir loses into your hand.',
   envyGlory: 'If the world falls, worth 1 more for each player with more Glory than you.',
@@ -24,11 +16,11 @@ export const TEXTS: Partial<Record<Ab, string>> = {
   hubrisGlory: 'If the world falls, worth 1 more for each player with less Glory than you.',
 };
 
-/** Named decks: which plain card has which ability (`ability:amount` when it pays or costs more than 1). */
+/** Named decks: what differs from the engine's deck (`ability:amount` when it pays or costs more than 1). `plain`: the eight as they were before 2026-12-25. */
 export const SETS: Record<string, string> = {
-  today: '',
-  draft: 'Mercy:spare,Sanctuary:pure,Gabriel:reveal,Michael:slayDark,Envy:covetUp,Hubris:defy,Azazel:hide,Moloch:slayLight',
-  proposed: 'Mercy:spare,Sanctuary:pure,Gabriel:herald,Michael:slayDark,Envy:covet,Hubris:defy,Azazel:hide,Moloch:slayLight',
+  built: '',
+  plain: 'Mercy:,Sanctuary:,Gabriel:,Michael:,Envy:,Hubris:,Azazel:,Moloch:',
+  draft: 'Gabriel:reveal,Envy:covetUp',
   runnersUp: 'Mercy:charity,Sanctuary:lock,Gabriel:peek,Michael:guard,Envy:envyGather,Hubris:fifth,Azazel:passSin,Moloch:burn',
 };
 export function applyDeck(name: string) {
@@ -37,7 +29,7 @@ export function applyDeck(name: string) {
   for (const x of (SETS[name] ?? name).split(',').filter(Boolean)) {
     const [card, ab, amount] = x.split(':');
     const u = NAME.indexOf(card);
-    if (u < 0 || BASE_AB[u] || !(ab in A)) throw new Error(`Bad deck entry ${x}`);
+    if (u < 0 || BASE_AB[u] < FIRST_NEW || !(ab in A)) throw new Error(`Bad deck entry ${x}`);
     AB[u] = A[ab as Ab];
     if (amount) AMT[A[ab as Ab]] = Number(amount);
   }

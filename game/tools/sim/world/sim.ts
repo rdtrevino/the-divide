@@ -1,4 +1,4 @@
-// A fast copy of the shared-world rules for Monte Carlo players, with switches for new abilities on the plain cards.
+// A fast copy of the shared-world rules for Monte Carlo players, with switches for other abilities on the eight one-copy cards.
 // The engine (packages/engine/src/world) stays the reference: sim.test.ts replays engine games here move for move.
 // Same random numbers, same order of draws, so one seed gives one game in both. No log, no labels.
 import { MARKER_CAP, WORLD_DECK, WORLD_RULES as R } from '@divide/engine';
@@ -6,14 +6,14 @@ import { MARKER_CAP, WORLD_DECK, WORLD_RULES as R } from '@divide/engine';
 const NAMES = [
   '', 'providence', 'covenant', 'martyr', 'wisdom', 'knowledge', 'seraphim', 'hymn', 'jubilee', 'cherubim', 'tree-of-life',
   'mammon', 'scapegoat', 'leviathan', 'belial', 'lilith', 'snare', 'legion', 'abaddon', 'temptation', 'beelzebub',
-  // Candidates for the plain cards. Texts are in cards.ts, next to the names Robert would read.
-  'spare', 'lock', 'reveal', 'slayDark', 'covet', 'defy', 'hide', 'slayLight',
-  'charity', 'pure', 'peek', 'guard', 'envyGlory', 'fifth', 'passSin', 'burn', 'hubrisGlory', 'covetUp', 'envyGather', 'herald',
+  'mercy', 'sanctuary', 'gabriel', 'michael', 'envy', 'hubris', 'azazel', 'moloch',
+  // Candidates that were not chosen. Texts are in cards.ts.
+  'lock', 'reveal', 'charity', 'peek', 'guard', 'envyGlory', 'fifth', 'passSin', 'burn', 'hubrisGlory', 'covetUp', 'envyGather',
 ] as const;
 export type Ab = (typeof NAMES)[number];
 /** Ability numbers by name. */
 export const A = Object.fromEntries(NAMES.map((n, i) => [n, i])) as Record<Ab, number>;
-export const FIRST_NEW = A.spare;
+export const FIRST_NEW = A.mercy;
 const NAB = NAMES.length;
 
 export const DECK = WORLD_DECK.length;
@@ -29,7 +29,7 @@ export const AMT = new Int8Array(NAB).fill(1);
 /** The policy's worth of holding an ability (drawing and utility), on the scale of the site bot's table. */
 export const WORTH = new Float64Array(NAB);
 for (const [k, v] of Object.entries({ hymn: 0.5, wisdom: 0.6, martyr: 0.35, seraphim: 0.5, cherubim: 0.3, abaddon: 0.5, leviathan: 0.6, lilith: 0.4, belial: 0.3, snare: 0.5, temptation: 0.5, providence: 0.5, mammon: 0.5, scapegoat: 0.3,
-  spare: 0.4, lock: 0.3, reveal: 0.3, slayDark: 0.4, covet: 0.5, defy: 0.4, hide: 0.3, slayLight: 0.4, charity: 0.4, pure: 0.5, peek: 0.3, guard: 0.4, fifth: 0.3, passSin: 0.3, burn: 0.4, covetUp: 0.5, envyGather: 0.5, herald: 0.3,
+  mercy: 0.4, lock: 0.3, reveal: 0.3, michael: 0.4, envy: 0.5, hubris: 0.4, azazel: 0.3, moloch: 0.4, charity: 0.4, sanctuary: 0.5, peek: 0.3, guard: 0.4, fifth: 0.3, passSin: 0.3, burn: 0.4, covetUp: 0.5, envyGather: 0.5, gabriel: 0.3,
 })) WORTH[A[k as Ab]] = v;
 
 export interface S {
@@ -156,7 +156,7 @@ function takeAltar(s: S, i: number) { s.aU.splice(i, 1); s.aDown.splice(i, 1); s
 function offered(s: S, seat: number, u: number, fromChoir: boolean, down: boolean) {
   putAltar(s, u, down ? 1 : 0, seat, down ? 1 << seat : 0);
   s.glory[seat]++;
-  if (down) { use(s, ready(s, seat, A.hide)); if (TOP?.stats) { TOP.stats.hideSum += SGN[u]; TOP.stats.hideN++; } }
+  if (down) { use(s, ready(s, seat, A.azazel)); if (TOP?.stats) { TOP.stats.hideSum += SGN[u]; TOP.stats.hideN++; } }
   if (fromChoir) {
     left(s, seat, u, false);
     const b = fire(s, seat, A.burn);
@@ -174,14 +174,14 @@ function offered(s: S, seat: number, u: number, fromChoir: boolean, down: boolea
     const r = ready(s, seat, A.reveal), i = r < 0 ? -1 : s.aDown.findIndex((d, k) => d === 1 && !((s.aSeen[k] >> seat) & 1));
     if (i >= 0) { use(s, r); s.aDown[i] = 0; s.aSeen[i] = 255; }
   }
-  if (has(s, seat, A.herald)) {
-    // Every facedown card but your own counts, seen or not, so a replay of this turn offers the same choice.
-    const r = ready(s, seat, A.herald), downs = s.aKey.filter((_, i) => s.aDown[i] && s.aBy[i] !== seat);
+  if (has(s, seat, A.gabriel)) {
+    // Every facedown card counts, seen or not, so a replay of this turn offers the same choice.
+    const r = ready(s, seat, A.gabriel), downs = s.aKey.filter((_, i) => s.aDown[i]);
     if (r >= 0 && downs.length) {
       use(s, r);
-      const k = ask(s, seat, K.peek, downs), i = s.aKey.indexOf(k);
+      const k = ask(s, seat, K.look, downs), i = s.aKey.indexOf(k), was = TOP?.snap ? TOP.snap.aKey.indexOf(k) : -1;
       s.aSeen[i] |= 1 << seat;
-      if (TOP?.snap) TOP.snap.aSeen[TOP.snap.aKey.indexOf(k)] |= 1 << seat; // the next choice may use what was seen
+      if (was >= 0) TOP!.snap!.aSeen[was] |= 1 << seat; // the next choice may use what was seen
       if (ask(s, seat, K.tell, [1, 0], s.aU[i])) { s.aDown[i] = 0; s.aSeen[i] = 255; }
     }
   }
@@ -211,8 +211,8 @@ export function actions(s: S, seat: number): number[] {
   const o: number[] = [], h = s.hand[seat], c = s.choir[seat];
   for (let i = 0; i < h.length; i++) { o.push(h[i]); o.push(2000 + h[i]); }
   for (let i = 0; i < c.length; i++) o.push(1000 + c[i]);
-  if (ready(s, seat, A.hide) >= 0) for (let i = 0; i < h.length; i++) o.push(7000 + h[i]);
-  const sd = ready(s, seat, A.slayDark) >= 0, sl = ready(s, seat, A.slayLight) >= 0;
+  if (ready(s, seat, A.azazel) >= 0) for (let i = 0; i < h.length; i++) o.push(7000 + h[i]);
+  const sd = ready(s, seat, A.michael) >= 0, sl = ready(s, seat, A.moloch) >= 0;
   DUP = 0;
   for (let i = 0; i < s.aU.length; i++) {
     if (s.aLock[i] && s.aBy[i] !== seat) continue;
@@ -260,12 +260,12 @@ export function turn(s: S, seat: number) {
   if (TOP?.snap && down) TOP.snap.aSeen[TOP.snap.aKey.indexOf(a)] |= kind === ACT.uChoir ? 255 : 1 << seat;
   takeAltar(s, i);
   if (by >= 0 && by !== seat) {
-    const c = fire(s, seat, A.covet); if (c) s.glory[seat] += c * AMT[A.covet];
+    const c = fire(s, seat, A.envy); if (c) s.glory[seat] += c * AMT[A.envy];
     const g = fire(s, by, A.charity); if (g) s.glory[by] += g * AMT[A.charity];
   }
   if (!down) { const c = fire(s, seat, A.covetUp); if (c) s.glory[seat] += c * AMT[A.covetUp]; }
   if (behind(s, seat)) { const c = fire(s, seat, A.envyGather); if (c) s.glory[seat] += c * AMT[A.envyGather]; }
-  const slayer = LIGHT[u] ? A.slayLight : A.slayDark;
+  const slayer = LIGHT[u] ? A.moloch : A.michael;
   let slain = kind === ACT.slay;
   if ((kind === ACT.uHand || kind === ACT.uChoir) && ready(s, seat, slayer) >= 0) slain = ask(s, seat, K.slay, [1, 0], u) === 1;
   if (slain) { use(s, ready(s, seat, slayer)); s.glory[seat] += AMT[slayer]; s.disc.push(u); }
@@ -301,14 +301,14 @@ export function losses(s: S, from: number, lightLost: number[]) {
     if (!opts.length) continue;
     mark(s, 2, i, 0, lightLost);
     const l = (seat + 1) % s.n;
-    if (ready(s, seat, A.pure) >= 0 && s.choir[seat].every((u) => LIGHT[u])) { use(s, ready(s, seat, A.pure)); continue; }
-    if (ready(s, l, A.spare) >= 0) {
-      chance(A.spare);
-      if (ask(s, l, K.spare, [1, 0], seat)) { use(s, ready(s, l, A.spare)); s.glory[l] += AMT[A.spare]; continue; }
+    if (ready(s, seat, A.sanctuary) >= 0 && s.choir[seat].every((u) => LIGHT[u])) { use(s, ready(s, seat, A.sanctuary)); continue; }
+    if (ready(s, l, A.mercy) >= 0) {
+      chance(A.mercy);
+      if (ask(s, l, K.spare, [1, 0], seat)) { use(s, ready(s, l, A.mercy)); s.glory[l] += AMT[A.mercy]; continue; }
     }
-    if (ready(s, seat, A.defy) >= 0 && s.glory[seat] >= AMT[A.defy]) {
-      chance(A.defy);
-      if (ask(s, seat, K.defy, [1, 0])) { use(s, ready(s, seat, A.defy)); s.glory[seat] -= AMT[A.defy]; continue; }
+    if (ready(s, seat, A.hubris) >= 0 && s.glory[seat] >= AMT[A.hubris]) {
+      chance(A.hubris);
+      if (ask(s, seat, K.defy, [1, 0])) { use(s, ready(s, seat, A.hubris)); s.glory[seat] -= AMT[A.hubris]; continue; }
     }
     const picker = has(s, seat, A.cherubim) ? seat : l;
     const u = ask(s, picker, K.lose, opts, seat);
@@ -428,7 +428,7 @@ export function create(seed: number, n: number): S {
   return s;
 }
 
-// ---------------------------------------------------------------- the policy: the site bot (world/bot.ts), with the new abilities added
+// ---------------------------------------------------------------- the policy: the site bot (world/bot.ts), with the candidates added
 
 export const B = { ability: 0.27, world: 17.5, light: 0.81, later: 0.41, gift: 0.36, offer: 1.3, full: 0.57, match: 0.26, keep: 0.4, own: 0.62, blind: 1.3, slide: 0.59 };
 /** What the policy expects of the new cards. `glory`: worth of 1 Glory; `hidden`: signed strength of a facedown Offer. */
@@ -542,12 +542,12 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
         case A.belial: break;
         case A.martyr: offercBonus += offercBonus ? 0 : 0.6; break;
         case A.seraphim: seraph = 0.6; break;
-        case A.covet: covet = N.glory * AMT[A.covet]; break;
+        case A.envy: covet = N.glory * AMT[A.envy]; break;
         case A.covetUp: up = N.glory * AMT[A.covetUp]; break;
         case A.envyGather: if (behind(s, seat)) { up += N.glory * AMT[A.envyGather]; blind += N.glory * AMT[A.envyGather]; } break;
-        case A.lock: case A.reveal: case A.herald: case A.peek: offerBonus += 0.2; break;
+        case A.lock: case A.reveal: case A.gabriel: case A.peek: offerBonus += 0.2; break;
         case A.charity: offerBonus += 0.35; break;
-        case A.slayDark: case A.slayLight: blind += 0.3; break;
+        case A.michael: case A.moloch: blind += 0.3; break;
         default:
       }
     }
@@ -576,7 +576,7 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
       }
       case ACT.gHand: case ACT.gChoir: case ACT.slay: {
         const i = s.aKey.indexOf(u), c = s.aU[i];
-        v = push(-SGN[c]) + (kind === ACT.gHand ? value(s, seat, c, false) + 0.45 * value(s, seat, c, true) : kind === ACT.gChoir ? value(s, seat, c, true) - room : N.glory * AMT[LIGHT[c] ? A.slayLight : A.slayDark]);
+        v = push(-SGN[c]) + (kind === ACT.gHand ? value(s, seat, c, false) + 0.45 * value(s, seat, c, true) : kind === ACT.gChoir ? value(s, seat, c, true) - room : N.glory * AMT[LIGHT[c] ? A.moloch : A.michael]);
         if (covet && s.aBy[i] >= 0 && s.aBy[i] !== seat) v += covet;
         if (up && !s.aDown[i]) v += up;
         break;
@@ -604,19 +604,20 @@ export function policy(s: S, seat: number, kind: number, opts: number[], aux: nu
     }
     return opts[best];
   }
+  if (kind === K.look) { const fresh = opts.filter((k) => unseen(s, seat, s.aKey.indexOf(k))); if (fresh.length) opts = fresh; }
   if (kind === K.look || kind === K.peek) return flat ? opts[0] : opts[Math.floor(rand(s) * opts.length)];
   if (kind === K.spare) {
     let t = 0; for (const u of canLose(s, aux)) t = Math.max(t, threat(s, aux, u));
-    return N.glory * AMT[A.spare] > N.spare * t ? 1 : 0;
+    return N.glory * AMT[A.mercy] > N.spare * t ? 1 : 0;
   }
   context(s, seat);
   if (kind === K.defy) {
     let t = -1, w = 0; for (const u of canLose(s, seat)) { const v = threat(s, seat, u); if (v > t) { t = v; w = u; } }
-    return value(s, seat, w, true) > N.glory * AMT[A.defy] ? 1 : 0;
+    return value(s, seat, w, true) > N.glory * AMT[A.hubris] ? 1 : 0;
   }
   // Show the table a card that hurts the side you lean to, so someone takes it.
   if (kind === K.tell) return SGN[aux] * (edge(s, seat) + B.light) < 0 ? 1 : 0;
-  if (kind === K.slay) return N.glory * AMT[LIGHT[aux] ? A.slayLight : A.slayDark] > Math.max(value(s, seat, aux, false), s.choir[seat].length < cap(s, seat) ? value(s, seat, aux, true) : 0) ? 1 : 0;
+  if (kind === K.slay) return N.glory * AMT[LIGHT[aux] ? A.moloch : A.michael] > Math.max(value(s, seat, aux, false), s.choir[seat].length < cap(s, seat) ? value(s, seat, aux, true) : 0) ? 1 : 0;
   const wants = kind === K.swap ? (edge(s, seat) >= 0 ? 1 : -1) : 0;
   for (let j = 0; j < opts.length; j++) {
     const u = opts[j];

@@ -3,10 +3,11 @@
 // each option out many times, which does not fit the free plan's time limit.
 import type { Decision, Seat } from '../types';
 import { WORLD_DECK, type Ability } from './cards';
-import { choirLean, colorOf, needOf, signed, withAbility } from './rules';
-import { WORLD_RULES as R, type WorldState } from './types';
+import { canLose, choirLean, colorOf, needOf, readyCards, signed, withAbility } from './rules';
+import { WORLD_RULES as R, type WorldAltarCard, type WorldState } from './types';
 
-const WORTH: Partial<Record<Ability, number>> = { hymn: 0.5, wisdom: 0.6, martyr: 0.35, seraphim: 0.5, cherubim: 0.3, abaddon: 0.5, leviathan: 0.6, lilith: 0.4, belial: 0.3, snare: 0.5, temptation: 0.5, providence: 0.5, mammon: 0.5, scapegoat: 0.3 };
+const WORTH: Partial<Record<Ability, number>> = { hymn: 0.5, wisdom: 0.6, martyr: 0.35, seraphim: 0.5, cherubim: 0.3, abaddon: 0.5, leviathan: 0.6, lilith: 0.4, belial: 0.3, snare: 0.5, temptation: 0.5, providence: 0.5, mammon: 0.5, scapegoat: 0.3,
+  mercy: 0.4, sanctuary: 0.5, gabriel: 0.3, michael: 0.4, envy: 0.5, hubris: 0.4, azazel: 0.3, moloch: 0.4 };
 
 /**
  * The policy's numbers, fitted so a table of these bots plays like the study's strong bots: the world falls in about
@@ -35,6 +36,12 @@ const B = {
   blind: 1.3,
   /** Expected steps toward ruin a Day, when judging whether the world will fall. */
   slide: 0.59,
+  /** Worth of 1 Glory from an ability, or paid for one. */
+  glory: 1,
+  /** Light expected of an unseen gift, and of a card someone chose to Offer facedown. */
+  gifted: 0.45, hidden: -0.3,
+  /** How much a rival's loss is worth to you, next to the card's worth to them. */
+  rival: 0.35,
 };
 
 const logistic = (x: number) => 1 / (1 + Math.exp(-x));
@@ -88,8 +95,11 @@ function ahead(s: WorldState, seat: Seat, side: 1 | -1): number {
   return mine - Math.max(...s.players.filter((p) => p.seat !== seat).map((p) => choir(p.seat) + 1.2));
 }
 
+/** The Light this player expects of an Altar card. */
+const expected = (a: WorldAltarCard, seat: Seat) => (!a.facedown || a.seen.includes(seat) ? signed(a.uid) : a.by === null ? B.gifted : B.hidden);
+
 function altarNow(s: WorldState, seat: Seat): number {
-  return s.altar.reduce((t, a) => t + (a.facedown && !a.seen.includes(seat) ? 0.45 : signed(a.uid)), 0)
+  return s.altar.reduce((t, a) => t + expected(a, seat), 0)
     + s.players.reduce((t, p) => t + count(s, p.seat, 'hymn') - count(s, p.seat, 'abaddon'), 0);
 }
 
@@ -105,8 +115,9 @@ export function worldScores(s: WorldState, seat: Seat, ids: string[], gift: bool
   const hold = (x: number) => logistic((gap + x) / width);
   const base = hold(0);
   const push = (x: number) => pull * B.world * (1 + 0.5 * s.ruin) * (hold(x) - base);
-  const ready = (a: Ability) => withAbility(s, seat, a).some((u) => !s.used.includes(u));
-  const offerBonus = B.offer + (ready('wisdom') ? 0.6 : 0) + (ready('belial') ? 0.3 : 0);
+  const ready = (a: Ability) => readyCards(s, seat, a).length > 0;
+  const offerBonus = B.offer + (ready('wisdom') ? 0.6 : 0) + (ready('gabriel') ? 0.2 : 0) + (ready('belial') ? 0.3 : 0);
+  const slays = (ready('michael') ? 0.3 : 0) + (ready('moloch') ? 0.3 : 0);
   const drop = p.choir.length >= R.choirMax ? value(s, seat, worst(s, seat, q), true, q) : 0;
   const crowded = p.hand.length > R.handMax - R.draw ? 0.3 : 0;
   return ids.map((id) => {
@@ -115,14 +126,17 @@ export function worldScores(s: WorldState, seat: Seat, ids: string[], gift: bool
     switch (kind) {
       case 'card': return push(signed(u)) - value(s, seat, u, false, q) - B.keep * value(s, seat, u, true, q);
       case 'offer': return push(signed(u)) - value(s, seat, u, false, q) - B.keep * value(s, seat, u, true, q) + offerBonus;
+      // A Dark card is worth hiding: the others cannot answer what they cannot see.
+      case 'offerdown': return push(signed(u)) - value(s, seat, u, false, q) - B.keep * value(s, seat, u, true, q) + offerBonus + (colorOf(u) === 'light' ? -0.1 : 0.3);
       case 'offerc': return push(signed(u)) - value(s, seat, u, true, q) + offerBonus + (ready('martyr') ? 0.6 : 0);
       case 'exalt': return value(s, seat, u, true, q) - value(s, seat, u, false, q) - drop + crowded + (colorOf(u) === 'light' && ready('seraphim') ? 0.6 : 0);
       case 'gather': {
         const slot = s.altar.find((x) => x.key === Number(b))!;
         const known = !slot.facedown || slot.seen.includes(seat);
-        if (!known) return push(-0.45) + (a === 'hand' ? B.blind : B.blind + 0.1 - drop);
+        const envy = slot.by !== null && slot.by !== seat && ready('envy') ? B.glory : 0;
+        if (!known) return push(-expected(slot, seat)) + (a === 'hand' ? B.blind : B.blind + 0.1 - drop) + slays + envy;
         const c = slot.uid;
-        return push(-signed(c)) + (a === 'hand' ? value(s, seat, c, false, q) + 0.45 * value(s, seat, c, true, q) : value(s, seat, c, true, q) - drop);
+        return push(-signed(c)) + envy + (a === 'discard' ? B.glory : a === 'hand' ? value(s, seat, c, false, q) + 0.45 * value(s, seat, c, true, q) : value(s, seat, c, true, q) - drop);
       }
       case 'tempt': return value(s, seat, u, true, q) - drop + 0.3;
       default: return 0;
@@ -159,6 +173,26 @@ export function worldBotAnswer(s: WorldState, d: Decision, random: () => number 
       const seen = Number(d.reveal![0]);
       const wantsLight = ahead(s, seat, 1) >= ahead(s, seat, -1) ? 1 : -1;
       return top((id) => (id === 'none' ? 0.01 : wantsLight * 0.5 * (signed(uid(id)) - signed(seen)) + value(s, seat, seen, true, q) - value(s, seat, uid(id), true, q)));
+    }
+    // Look at a card you do not know, if there is one.
+    case 'gabrielLook':
+    case 'belialLook': return top((id) => random() - (s.altar.find((a) => a.key === uid(id))!.seen.includes(seat) ? 1 : 0));
+    // Show the table a card that hurts the side you want to win, so someone takes it.
+    case 'gabrielTurn': return [signed(Number(d.reveal![0])) * (ahead(s, seat, 1) - ahead(s, seat, -1) + B.light) < 0 ? 'yes' : 'none'];
+    case 'slay': {
+      const c = Number(d.reveal![0]);
+      const kept = Math.max(value(s, seat, c, false, q), s.players[seat].choir.length < R.choirMax ? value(s, seat, c, true, q) : 0);
+      return [ids.includes('yes') && B.glory > kept ? 'yes' : 'none'];
+    }
+    // Spare a rival who would lose little; the Glory is yours either way.
+    case 'mercy': {
+      const rival = (seat + s.players.length - 1) % s.players.length;
+      return [B.glory > B.rival * Math.max(0, ...canLose(s, rival).map((u) => threat(s, rival, u))) ? 'yes' : 'none'];
+    }
+    // Pay when the card a rival would pick is worth more to you than the Glory.
+    case 'hubris': {
+      const [lost] = canLose(s, seat).map((u) => ({ u, v: threat(s, seat, u) })).sort((a, b) => b.v - a.v);
+      return [value(s, seat, lost.u, true, q) > B.glory ? 'yes' : 'none'];
     }
     default: return ids.slice(0, Math.max(1, d.min));
   }

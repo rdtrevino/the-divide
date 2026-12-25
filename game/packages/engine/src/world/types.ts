@@ -19,9 +19,9 @@ export interface WorldAltarCard {
   key: number;
   uid: number;
   facedown: boolean;
-  /** Who Offered it, or null for a Morning gift. */
+  /** Who Offered it, facedown (Azazel) or not; null for a Morning gift, even one Gabriel turned face up. */
   by: Seat | null;
-  /** Players who know a facedown card (Belial). */
+  /** Players who know a facedown card (Belial, Gabriel, or Azazel's own Offer). */
   seen: Seat[];
 }
 
