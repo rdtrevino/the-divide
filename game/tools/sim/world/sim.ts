@@ -422,6 +422,8 @@ const logistic = (x: number) => 1 / (1 + Math.exp(-x));
 let cQ = 0, cChoir = 0, cLean = 0, cKnow = 0, cLight = 0, cTree = 0, cJub = 0, cLeg = 0, cSize = 0, cLeft = 0;
 const KNOW = 5, TREE = 10, JUB = 8, LEG = 17, COV = 2, BEEL = 20; // positions in NAMES
 export const fallChance = (s: S) => logistic(1.1 * (s.ruin + B.slide * (R.days - s.day + 1) - R.fall));
+// tanh of whole numbers from -64 to 64, at the two slopes the policy uses.
+const TANH5 = Float64Array.from({ length: 129 }, (_, i) => Math.tanh(0.5 * (i - 64))), TANH35 = Float64Array.from({ length: 129 }, (_, i) => Math.tanh(0.35 * (i - 64)));
 function context(s: S, seat: number) {
   const c = s.choir[seat];
   let t = 0;
@@ -431,8 +433,8 @@ function context(s: S, seat: number) {
     switch (AB[v]) { case KNOW: cKnow++; break; case TREE: cTree++; break; case JUB: cJub++; break; case LEG: cLeg++; break; default: }
   }
   cQ = fallChance(s);
-  cChoir = Math.tanh(0.5 * t);
-  cLean = Math.tanh(0.35 * (t + sum(s.hand[seat])));
+  cChoir = TANH5[t + 64];
+  cLean = TANH35[t + sum(s.hand[seat]) + 64];
 }
 function extra(s: S, seat: number, u: number, q: number, there: boolean): number {
   const light = LIGHT[u], ch = light ? 1 - q : q, a = AB[u], c = s.choir[seat], leftDays = R.days - s.day;
@@ -481,14 +483,16 @@ function value(s: S, seat: number, u: number, inChoir: boolean): number {
   return x + B.own * cLean * SGN[u] * 0.6;
 }
 const threat = (s: S, seat: number, u: number) => STR[u] + s.mk[u] + extra(s, seat, u, LIGHT[u] ? 0 : 1, true) + 1.2 * WORTH[AB[u]] - (AB[u] === A.scapegoat ? 1.2 : 0);
-function ahead(s: S, seat: number, side: number): number {
-  let best = -99, mine = 0;
+/** How far ahead of the best rival this seat is if Light wins, less the same if Dark wins. Other hands are unknown. */
+function edge(s: S, seat: number): number {
+  let bl = -99, bd = -99, ml = 0, md = 0;
   for (let p = 0; p < s.n; p++) {
-    let t = 0; const c = s.choir[p]; for (let i = 0; i < c.length; i++) if (SGN[c[i]] * side > 0) t += STR[c[i]] + s.mk[c[i]];
-    if (p === seat) mine = t; else if (t + 1.2 > best) best = t + 1.2;
+    let l = 0, d = 0; const c = s.choir[p];
+    for (let i = 0; i < c.length; i++) { const u = c[i]; if (LIGHT[u]) l += STR[u] + s.mk[u]; else d += STR[u] + s.mk[u]; }
+    if (p === seat) { ml = l; md = d; } else { if (l > bl) bl = l; if (d > bd) bd = d; }
   }
-  const h = s.hand[seat]; for (let i = 0; i < h.length; i++) if (SGN[h[i]] * side > 0) mine++;
-  return mine - best;
+  const h = s.hand[seat]; for (let i = 0; i < h.length; i++) if (LIGHT[h[i]]) ml++; else md++;
+  return ml - (bl + 1.2) - (md - (bd + 1.2)); // the site bot's rounding, so ties fall the same way
 }
 const expected = (s: S, seat: number, i: number) => (unseen(s, seat, i) ? (s.aBy[i] < 0 ? 0.45 : N.hidden) : SGN[s.aU[i]]);
 
@@ -499,7 +503,7 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
   const n = s.n, choir = s.choir[seat];
   const later = gift ? n * R.laps : (R.laps - s.lap) * n + (n - 1 - ((seat - s.first + n) % n));
   const cl = sum(choir);
-  const pull = Math.tanh(0.35 * (ahead(s, seat, 1) - ahead(s, seat, -1)) + B.light + 0.6 * cLean + (cl > 0 ? 0.3 : cl < 0 ? -0.3 : 0));
+  const pull = Math.tanh(0.35 * edge(s, seat) + B.light + 0.6 * cLean + (cl > 0 ? 0.3 : cl < 0 ? -0.3 : 0));
   let altar = 0;
   for (let i = 0; i < s.aU.length; i++) altar += expected(s, seat, i);
   for (let p = 0; p < n; p++) { const c = s.choir[p]; for (let i = 0; i < c.length; i++) { if (AB[c[i]] === A.hymn) altar++; else if (AB[c[i]] === A.abaddon) altar--; } }
@@ -592,7 +596,7 @@ export function policy(s: S, seat: number, kind: number, opts: number[], aux: nu
     return value(s, seat, w, true) > N.glory * AMT[A.defy] ? 1 : 0;
   }
   if (kind === K.slay) return N.glory * AMT[LIGHT[aux] ? A.slayLight : A.slayDark] > Math.max(value(s, seat, aux, false), s.choir[seat].length < cap(s, seat) ? value(s, seat, aux, true) : 0) ? 1 : 0;
-  const wants = kind === K.swap ? (ahead(s, seat, 1) >= ahead(s, seat, -1) ? 1 : -1) : 0;
+  const wants = kind === K.swap ? (edge(s, seat) >= 0 ? 1 : -1) : 0;
   for (let j = 0; j < opts.length; j++) {
     const u = opts[j];
     let v = 0;
