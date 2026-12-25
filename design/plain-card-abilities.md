@@ -57,6 +57,34 @@ Noise: about 1.2 points on how often the world falls and on the leader, 0.5 on g
 
 A second, simpler kind of player (the site's own computer player) agrees. Over 30,000 games a column, the world falls 41% → 40% with 3 players and 42% → 41% with 4, and every card stays between 0.80 and 1.05. It rates Sanctuary highest too, at +0.18 with 3 players and +0.29 with 4.
 
+### Checked again on the built game
+
+After the eight were built into the real engine, the same test was run again: 1,800 new games at each player count for the strong player and 30,000 for the site's own. The results above still hold.
+
+| Measure | 3 players, strong | 4 players, strong | 3 players, site | 4 players, site |
+|---|---|---|---|---|
+| The world falls | 47% | 41% | 40% | 41% |
+| Offer / Gather / Exalt / pass | 38 / 31 / 27 / 4% | 35 / 34 / 28 / 3% | 39 / 34 / 27 / 0% | 35 / 35 / 30 / 0% |
+| No one can win | 6% | 3% | 13% | 12% |
+| Lowest and highest card | 0.83 to 1.10 | 0.83 to 1.08 | 0.79 to 0.99 | 0.80 to 1.05 |
+| Points leader after Day 3 wins | 44% | 34% | 35% | 30% |
+| Worst and best seat | 0.85, 1.02 | 0.83, 1.08 | 0.86, 0.89 | 0.87, 0.90 |
+
+**The site's computer players use all eight.** Holding a card with its ability switched on, against the same deals with it off, changed their win share by this much (30,000 games at each player count, noise about ±0.02):
+
+| Card | 3 players | 4 players |
+|---|---|---|
+| Sanctuary | +0.14 | +0.28 |
+| Michael | +0.06 | +0.10 |
+| Envy | +0.06 | +0.07 |
+| Mercy | +0.03 | +0.05 |
+| Azazel | +0.03 | +0.05 |
+| Hubris | +0.02 | +0.03 |
+| Moloch | +0.01 | +0.02 |
+| Gabriel | +0.01 | 0.00 |
+
+Gabriel is worth about nothing to them: what it learns matters most to players who talk.
+
 ## Eight new abilities, or fewer?
 
 I recommended eight. They come down to about five ideas, which softens the reading cost:
