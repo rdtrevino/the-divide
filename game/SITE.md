@@ -17,7 +17,7 @@ The room, timer, reconnects and chat are shared. A playtest game is sent as `Sta
 
 ## Playing
 
-New players: **Learn to play** (https://thedivide.pages.dev/learn) walks through the game in 14 short steps. In its two click-to-try demos the hover preview is off, so it never covers the card being clicked.
+New players: **Learn to play** (https://thedivide.pages.dev/learn) is one practice Day of the new rules against two scripted players: give a card, take two turns, see the Evening. The engine runs it in the browser, so every total and card on the page comes from the rules (`apps/web/src/world/lessons/`; `npm test` plays every Day it allows). The classic game keeps its own 14 short steps at `/learn/classic`, where the hover preview is off in the two click-to-try demos, so it never covers the card being clicked.
 
 1. Open the site, type your name, and press **Start a new table**.
 2. Send the link (or the 5-letter code) to your friends. Anyone who opens it takes an empty seat.

@@ -50,6 +50,7 @@
     "Small-card names never split a word.",
     "One ease-out for all motion; reveals flip once.",
     "One ask at a time; while the Evening panel is open the bar says the next choice is ready.",
+    "Learn: one idea and one ask per screen; a tapped card lights the paths it can take and outlines where it would land.",
     "Copy is plain words with no slogans (PRODUCT.md principle 5).",
     "Tokens live in base.css; update DESIGN.md and design.json in the same commit."
   ],

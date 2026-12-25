@@ -15,5 +15,5 @@
       "vitest": ["../packages/engine/node_modules/vitest"]
     }
   },
-  "include": ["check-rules.ts", "check-rules-lib.ts", "check-rules.test.ts"]
+  "include": ["check-rules.ts", "check-rules-lib.ts", "check-rules.test.ts", "../apps/web/test/day.test.ts"]
 }
