@@ -225,7 +225,7 @@ function Pick(p: { uid: number | null; ability?: boolean; working?: boolean; chi
   return (
     <div class="ln-picked">
       <p class="ln-pick" aria-live="polite">
-        {!c ? 'A facedown card. It could be Light or Dark.' : p.ability ? <><b>{c.def.name}:</b> {c.def.text ? <>{c.def.text} <span class="muted">{p.working ? 'Works in your Choir, so it stops if you Offer it.' : 'Works only in your Choir.'}</span></> : 'This card has no ability.'}</>
+        {!c ? 'A facedown card. It could be Light or Dark.' : p.ability ? <><b>{c.def.name}:</b> {c.def.text} <span class="muted">{p.working ? 'Works in your Choir, so it stops if you Offer it.' : 'Works only in your Choir.'}</span></>
           : <><b>{c.def.name}:</b> taking it removes {c.strength} {SIDE[c.def.color]} from the Altar.</>}
       </p>
       <div class="ln-acts">{p.children}</div>

@@ -21,6 +21,8 @@ It replaces two load-bearing mechanisms from `vision.md`: secret Fates (or token
 
 ## What the bots showed
 
+This table is from before December 25, 2026, when the eight cards with no ability each gained one. Games with all 28 abilities, and the before and after, are in `plain-card-abilities.md`; the game as a whole played the same.
+
 600 games at each player count with Monte Carlo players (20 playouts an option), outside this repository. Win shares: 1.00 is fair, and differences under about 0.15 may be noise.
 
 | Measure | 4 players | 3 players |
@@ -54,7 +56,7 @@ It replaces two load-bearing mechanisms from `vision.md`: secret Fates (or token
 
 ## What only people can answer
 
-Is it fun, does the Choir feel like it matters, does the end feel decided early, does reading 20 abilities slow the table, how long does it take. Known soft spots: seats are uneven (the worst wins about 0.7 of its share), Glory is about half the winner's points, and the site's computer players are much weaker than the study's.
+Is it fun, does the Choir feel like it matters, does the end feel decided early, does reading 28 abilities slow the table, how long does it take. Known soft spots: seats are uneven (the worst wins about 0.7 of its share), Glory is about half the winner's points, and the site's computer players are much weaker than the study's.
 
 ## The site's computer players
 

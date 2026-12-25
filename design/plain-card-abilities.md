@@ -1,14 +1,14 @@
 # Abilities for the eight plain cards
 
-Eight of the shared world's 68 cards have no ability: Mercy, Sanctuary, Gabriel, Michael, Envy, Hubris, Azazel and Moloch. Robert wants every card to have one ([issue #58](https://github.com/rdtrevino/the-divide/issues/58)). This is a proposal: no rule, card or game code has changed.
+Eight of the shared world's 68 cards have no ability: Mercy, Sanctuary, Gabriel, Michael, Envy, Hubris, Azazel and Moloch. Robert wants every card to have one ([issue #58](https://github.com/rdtrevino/the-divide/issues/58)). **Approved by Robert and built on December 25, 2026** ("Yes, all eight"), with the five rulings below. "Today" and "before" in this report mean the deck without the eight abilities.
 
-**Recommendation: adopt the eight below as one set.** In testing, no card became too strong or too weak, and the game as a whole played the same. The main cost is reading: 28 different abilities in the deck instead of 20.
+**The recommendation was to adopt the eight below as one set.** In testing, no card became too strong or too weak, and the game as a whole played the same. The main cost is reading: 28 different abilities in the deck instead of 20.
 
 ## The eight abilities
 
 Win share: 1.00 is a fair share, and the target for every card is 0.75 to 1.25. "Before" and "after" are for players who start with the card, on the same deals, without and with its ability.
 
-| Card | Proposed text | Why it fits | Before → after, 3 players | Before → after, 4 players | Runner-up |
+| Card | Text | Why it fits | Before → after, 3 players | Before → after, 4 players | Runner-up |
 |---|---|---|---|---|---|
 | **Mercy** (Light 2) | On a dark Day, gain 1 Glory if you let the player on your right lose nothing. | You are paid to spare a rival, and it gives you something to bargain with (principles 2 and 7) | 0.90 → 0.95 | 0.84 → 0.98 | When another player Gathers a card you Offered, gain 1 Glory. |
 | **Sanctuary** (Light 2) | On a dark Day, if your Choir is all Light, it loses nothing. | Taking a Dark card into your Choir helps the world but breaks your shelter (1, 5) | 0.83 → 1.01 | 0.81 → 0.98 | When you Offer a card, no one else may Gather it. |
@@ -21,7 +21,7 @@ Win share: 1.00 is a fair share, and the target for every card is 0.75 to 1.25. 
 
 Principle numbers are from `vision.md`. Each result is from 2,800 to 5,760 games, except Gabriel and Envy (1,440 and 1,600), whose texts changed after the first round. The noise on a before-and-after difference is about ±0.06, or ±0.08 for Gabriel and Envy. (Noise here is one standard error: trust a difference only when it is at least twice that.)
 
-Each ability works once a Day, like today's. None adds a marker or a new way for one ability to set off another.
+Each ability works once a Day, like the others. None adds a marker or a new way for one ability to set off another.
 
 ### How big are these effects?
 
@@ -59,7 +59,7 @@ A second, simpler kind of player (the site's own computer player) agrees. Over 3
 
 ## Eight new abilities, or fewer?
 
-I recommend eight. They come down to about five ideas, which softens the reading cost:
+I recommended eight. They come down to about five ideas, which softens the reading cost:
 
 - **Michael and Moloch** are one sentence with the color swapped.
 - **Mercy, Hubris and Sanctuary** each answer the same moment, losing a card on a dark Day.
@@ -84,9 +84,9 @@ Computer players don't talk, bluff or bargain, so their results say little about
 - **Glory for helping.** `vision.md` warns against paying players for what should be a sacrifice. Michael and Mercy lean that way, at 1 Glory a Day.
 - **Envy needs a little memory:** which face-up cards were Offered by someone else today. "When you Gather a face-up card, gain 1 Glory" needs none, but it pays you to take back your own Offer, and it measured stronger (+0.25 ±0.07).
 
-## Rulings to settle if you approve
+## The five rulings
 
-These are how the test version played it:
+Approved with the eight abilities, and in rulebook v16:
 
 - Mercy's holder decides before Hubris's holder pays.
 - The price is paid in turn order, so Mercy can be lost before it gets to spare anyone.
@@ -117,9 +117,9 @@ So every comparison here is with my own baseline, not the study's tables.
 **To repeat it**, from `game/tools/sim` (raw results: `results/world/plain-cards.jsonl`):
 
 ```
-npx tsx world/run.ts 4 1800 deck=proposed                       # the whole game; deck=today for the baseline
-npx tsx world/run.ts 4 1600 deck=proposed plant=plain mix=1     # each card, without and with its ability
-npx tsx world/run.ts 4 30000 deck=proposed brain=policy         # the site's computer player
+npx tsx world/run.ts 4 1800                          # the whole game; deck=plain switches the eight off
+npx tsx world/run.ts 4 1600 plant=eight mix=1        # each card, without and with its ability
+npx tsx world/run.ts 4 30000 brain=policy            # the site's computer player
 ```
 
-**Not checked:** games between people, the website (nothing is built there yet), and whether the site's computer players would use the new abilities well.
+**Not checked:** games between people.

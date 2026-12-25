@@ -20,14 +20,14 @@ function optionsAt(d: Decision | null, spot: Spot) {
   if (!d) return [];
   return d.options.filter((o) => {
     const [kind, a, b] = o.id.split(':');
-    if (spot.kind === 'card') return ['card', 'offer', 'offerc', 'exalt', 'tempt'].includes(kind) && Number(a) === spot.uid;
+    if (spot.kind === 'card') return ['card', 'offer', 'offerdown', 'offerc', 'exalt', 'tempt'].includes(kind) && Number(a) === spot.uid;
     return (kind === 'altar' && Number(a) === spot.key) || (kind === 'gather' && Number(b) === spot.key);
   });
 }
 
 const BUTTON: Record<string, [string, string]> = {
-  offer: ['Offer it', '+1 Glory, face up'], offerc: ['Offer it', '+1 Glory, leaves your Choir'], exalt: ['Exalt it', 'into your Choir'],
-  hand: ['Gather to hand', 'secret'], choir: ['Gather to Choir', 'everyone sees it'], tempt: ['Take it', 'with Temptation'],
+  offer: ['Offer it', '+1 Glory, face up'], offerdown: ['Offer facedown', '+1 Glory, with Azazel'], offerc: ['Offer it', '+1 Glory, leaves your Choir'], exalt: ['Exalt it', 'into your Choir'],
+  hand: ['Gather to hand', 'secret'], choir: ['Gather to Choir', 'everyone sees it'], discard: ['Gather, discard', '+1 Glory'], tempt: ['Take it', 'with Temptation'],
 };
 const buttonFor = (id: string): [string, string] => { const [k, a] = id.split(':'); return BUTTON[k === 'gather' ? a : k] ?? ['Choose it', '']; };
 const PHASE = { morning: 'Morning', turns: 'Turns', evening: 'Evening', ended: 'Game over' } as const;
@@ -81,8 +81,8 @@ export function WorldTable(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) 
   const [closed, setClosed] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => { setSpot(null); setMany([]); }, [d?.id, v.phase, v.day]);
-  // On a small screen the cards to choose from may be scrolled away: bring the first one into view. A turn can use any part of the table, so it stays put.
-  useEffect(() => { if (d && d.tag !== 'action') root.current?.querySelector('.w-scroll .card.selectable')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [d?.id]);
+  // On a small screen the cards to choose from may be scrolled away: bring the first one into view, or the Choir that Hubris would save. A turn can use any part of the table, so it stays put.
+  useEffect(() => { if (d && d.tag !== 'action') root.current?.querySelector(d.tag === 'hubris' ? '.w-mine .w-zones > :last-child' : '.w-scroll .card.selectable')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [d?.id]);
   // A new error or a changed connection means the last answer may not have arrived: let the player answer again.
   useEffect(() => { setSent(null); }, [snap.error?.n, snap.conn]);
   useEffect(() => { if (v.phase !== 'ended') setClosed(false); }, [v.phase]);
@@ -113,9 +113,12 @@ export function WorldTable(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) 
 
   const spotCard = spot === null ? null : spot.kind === 'card' ? spot.uid : v.altar.find((a) => a.key === spot.key)?.uid ?? null;
   const spotOptions = spot === null || busy ? [] : optionsAt(d, spot);
-  const others = d ? d.options.filter((o) => o.id === 'pass' || o.id === 'none') : [];
+  const others = d ? d.options.filter((o) => ['yes', 'none', 'pass'].includes(o.id)) : [];
+  // A question the buttons answer on their own, with no card to choose.
+  const plainAsk = !!d && others.length === d.options.length;
   const seen = d?.reveal?.map(Number) ?? [];
   const waitingNames = state.waiting.filter((w) => w.seat !== me).map((w) => v.players[w.seat].name);
+  const spotSlot = spot?.kind === 'altar' ? v.altar.find((a) => a.key === spot.key) : undefined;
   const deadline = state.waiting.find((w) => (d ? w.seat === me : w.deadline))?.deadline ?? null;
 
   const copy = async () => {
@@ -231,18 +234,20 @@ export function WorldTable(p: { snap: RoomSnap; send: (m: ClientMsg) => void }) 
             {spot && (
               <p class="w-read">
                 {spotCard !== null
-                  ? <><b><SideMark side={WORLD_DECK[spotCard].def.color} class={WORLD_DECK[spotCard].def.color} />{cardLabel(spotCard)}.</b> {WORLD_DECK[spotCard].def.text || 'No ability.'}</>
-                  : <><b>A facedown Morning gift.</b> No one knows whose it is.</>}
+                  ? <><b><SideMark side={WORLD_DECK[spotCard].def.color} class={WORLD_DECK[spotCard].def.color} />{cardLabel(spotCard)}.</b> {WORLD_DECK[spotCard].def.text}</>
+                  : spotSlot && spotSlot.by !== null
+                    ? <><b>A facedown card.</b> {v.players[spotSlot.by].name} Offered it.</>
+                    : <><b>A facedown Morning gift.</b> No one knows whose it is.</>}
               </p>
             )}
             {!d && !spot && <div class="prompt-recent" aria-live="polite">{recent.map((e, i) => <span key={e.seq} class={`k-${e.kind}${i === recent.length - 1 ? ' latest' : ''}`}>{e.text}</span>)}</div>}
-            {d && !spot && !multi && <p class="w-hint">{d.tag === 'action' ? 'Tap a card in your hand, your Choir or on the Altar.' : 'Tap one of the ringed cards.'}</p>}
+            {d && !spot && !multi && !plainAsk && <p class="w-hint">{d.tag === 'action' ? 'Tap a card in your hand, your Choir or on the Altar.' : 'Tap one of the ringed cards.'}</p>}
             {d && (
               <div class="w-do">
                 {multi
                   ? <button class="btn primary" disabled={busy || many.length !== d.min} onClick={() => answer(many.map((u) => `card:${u}`))}>Discard {many.length} of {d.min}</button>
                   : spotOptions.map((o) => { const [t, sub] = buttonFor(o.id); return <button class="btn primary" disabled={busy} onClick={() => answer([o.id])}>{t}{sub && <small>{sub}</small>}</button>; })}
-                {others.map((o) => <button class="btn quiet" disabled={busy} onClick={() => answer([o.id])}>{o.label}</button>)}
+                {others.map((o) => <button class={`btn ${o.id === 'yes' || d.options.length === 1 ? 'primary' : 'quiet'}`} disabled={busy} onClick={() => answer([o.id])}>{o.label}</button>)}
               </div>
             )}
             </div>

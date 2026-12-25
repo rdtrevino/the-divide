@@ -2,6 +2,14 @@
 
 Older entries name files that have since been removed (design write-ups, simulator reports, archived spreadsheets and rulebook drafts, the V28 print kit); every one of them is in the git history before November 18, 2026.
 
+## Every shared-world card has an ability (December 25, 2026)
+
+The eight cards with no ability (Mercy, Sanctuary, Gabriel, Michael, Envy, Hubris, Azazel, Moloch) each have one, 28 different abilities in all (`design/plain-card-abilities.md`).
+- **Rules:** rulebook v16 lists the eight and how they meet other cards. The quick guide needed no change.
+- **Engine and computer players:** all eight play by the rulebook, and the site's computer players use them. An Offer made facedown, and what Gabriel sees, are sent only to the player who may know.
+- **Site:** the table asks each new question, and names who Offered a facedown card.
+- **Simulator:** `tools/sim/world/` plays the new deck by default; `deck=plain` switches the eight off.
+
 ## The shared world, a playtest core (December 24, 2026)
 
 One shared world that everyone keeps alive or lets fall (`design/shared-world.md`), playable on the site beside the classic game.
