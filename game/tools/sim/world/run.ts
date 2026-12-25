@@ -1,15 +1,19 @@
 // Play many shared-world games and report the measures of design/shared-world.md.
 //   npx tsx run.ts <players> <games> [key=value ...]
 // deck=     today | a set from cards.ts | Card:ability[:amount],...   which plain cards get which ability
-// brain=    policy | study | strong      who plays; seat0= sets a different player in one (rotating) seat
-// plant=    Card        that card starts in one rotating seat's Choir, and `planted` is that seat's share of wins
+// brain=    policy | study | strong | main      who plays; seat0= sets a different player in one (rotating) seat
+// plant=    Card,... | plain   those cards start in Choirs, moving round the seats; `planted` is their holders' share of wins
+// mix=1     each planted card has its ability in half the games, on the same deals: `without -> with, difference`
 // seed=, playouts=, out=file.jsonl, and worth.<ability>=x, N.<key>=x to change what the policy believes
 import { appendFileSync } from 'node:fs';
 import { pmap } from '../../par';
-import { SETS, applyDeck } from './cards';
-import { A, AB, B, DECK, FIRST_NEW, LIGHT, N, NAME, STR, STUDY, WORTH, playGame, type Ab, type Mc, type S } from './sim';
+import { applyDeck } from './cards';
+import { WORLD_RULES as R } from '@divide/engine';
+import { A, AB, B, BASE_AB, DECK, FIRST_NEW, LIGHT, N, NAME, STR, STUDY, WORTH, playGame, rand, type Ab, type Mc, type S } from './sim';
 
 export const STRONG: Mc = { playouts: 20, halving: true, margin: 0.5, prior: 0.01, giftTilt: 0.12, hideTilt: -0.12 };
+/** The player used for the results: on today's deck its games come closest to the study's (design/plain-card-abilities.md). */
+export const MAIN: Mc = { playouts: 5, halving: true, margin: 1, prior: 0.02, giftTilt: 0, hideTilt: 0 };
 const [nArg, gArg, ...rest] = process.argv.slice(2);
 const n = Number(nArg), games = Number(gArg);
 const o: Record<string, string> = Object.fromEntries(rest.map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }));
@@ -22,29 +26,43 @@ for (const [k, v] of Object.entries(o)) {
 function brain(name: string): Mc | null {
   if (name === 'policy') return null;
   const [base, ...mods] = name.split('+');
-  const m = { ...(base === 'study' ? STUDY : STRONG), ...(o.playouts ? { playouts: Number(o.playouts) } : {}) } as Record<string, unknown>;
+  const m = { ...(base === 'study' ? STUDY : base === 'main' ? MAIN : STRONG), ...(o.playouts ? { playouts: Number(o.playouts) } : {}) } as Record<string, unknown>;
   for (const x of mods) { const [k, v] = x.split(':'); m[k] = k === 'halving' ? v === '1' : Number(v); }
   return m as unknown as Mc;
 }
-const table = brain(o.brain ?? 'study'), odd = o.seat0 ? brain(o.seat0) : undefined;
+const table = brain(o.brain ?? 'main'), odd = o.seat0 ? brain(o.seat0) : undefined;
 const seed0 = Number(o.seed ?? 1);
-const plant = o.plant ? NAME.indexOf(o.plant) : -1;
-if (o.plant && plant < 0) throw new Error(`No card ${o.plant}`);
+const plants = o.plant === 'plain' ? NAME.flatMap((_, u) => (BASE_AB[u] ? [] : [u])) : (o.plant ?? '').split(',').filter(Boolean).map((x) => NAME.indexOf(x));
+if (plants.some((u) => u < 0)) throw new Error(`No card ${o.plant}`);
+const full = AB.slice();
 
-/** Put a card into a seat's starting Choir, trading places with the first card there. */
-function planter(seat: number) {
+/** Put the planted cards into starting Choirs, trading places with the cards there. `turn` moves them all one seat on. */
+function planter(block: number, turn: number, flip: boolean, was: { seat: number; on: boolean }[]) {
   return (s: S) => {
-    const mine = s.choir[seat][0];
-    if (s.choir[seat].includes(plant)) return;
-    for (const z of [s.deck, ...s.hand, ...s.choir]) { const i = z.indexOf(plant); if (i >= 0) { z[i] = mine; break; } }
-    s.choir[seat][0] = plant;
+    const r = { rng: block * 7717 + 5 };
+    const cards = plants.map((u) => ({ u, k: rand(r), on: rand(r) < 0.5 })).sort((x, y) => x.k - y.k).slice(0, n * R.choir);
+    AB.set(full);
+    const keep = new Set<number>();
+    cards.forEach(({ u, on }, i) => {
+      const seat = (i + turn) % n, use = o.mix ? on !== flip : true;
+      if (!use) AB[u] = 0;
+      was[plants.indexOf(u)] = { seat, on: use };
+      if (!s.choir[seat].includes(u)) {
+        const at = s.choir[seat].findIndex((c) => !keep.has(c)), out = s.choir[seat][at];
+        for (const z of [s.deck, ...s.hand, ...s.choir]) { const j = z.indexOf(u); if (j >= 0) { z[j] = out; break; } }
+        s.choir[seat][at] = u;
+      }
+      keep.add(u);
+    });
   };
 }
 
 const t0 = Date.now();
 const rows = await pmap(games, (g) => {
   const special = g % n;
-  const { s, stats, first } = playGame(seed0 * 1000003 + Math.floor(g / n) * 7, n, Array.from({ length: n }, (_, p) => (p === special && odd !== undefined ? odd : table)), plant >= 0 ? planter(special) : undefined);
+  // The same deal for every place of the odd seat or the planted cards, and with `mix` for both settings of each ability.
+  const block = Math.floor(g / (o.mix ? 2 * n : n)), was: { seat: number; on: boolean }[] = [];
+  const { s, stats, first } = playGame(seed0 * 1000003 + block * 7, n, Array.from({ length: n }, (_, p) => (p === special && odd !== undefined ? odd : table)), plants.length ? planter(seed0 * 1009 + block, g % n, Math.floor(g / n) % 2 === 1, was) : undefined);
   const l3 = stats.leader3, lead = l3 ? l3.map((x, p) => (x === Math.max(...l3) ? p : -1)).filter((p) => p >= 0) : [];
   return {
     fell: s.survived ? 0 : 1, win: s.win, first, acts: stats.acts, days: s.day, slides: stats.slides,
@@ -52,6 +70,7 @@ const rows = await pmap(games, (g) => {
     lead: lead.length ? lead.reduce((t, p) => t + s.win[p], 0) / lead.length : -1, l3,
     allLight: s.survived ? 0 : s.elig.some((e) => e) ? 0 : 1, special: s.win[special], fires: stats.fires, chances: stats.chances,
     gift: [stats.giftSum, stats.giftN, stats.hideSum, stats.hideN], glory: s.glory, total: s.total,
+    planted: plants.map((_, i) => (was[i] ? [was[i].on ? 1 : 0, n * s.win[was[i].seat]] : null)),
   };
 });
 const secs = (Date.now() - t0) / 1000;
@@ -77,8 +96,13 @@ for (const name of names) {
 const won = rows.filter((r) => r.win.some((w) => w > 0));
 const range = Object.values(cards).map((c) => c.share);
 const fires: Record<string, string> = {};
-for (const [k, a] of Object.entries(A)) if (a >= FIRST_NEW && AB.includes(a)) fires[k] = `${r3(mean(rows.map((r) => r.fires[a])))} a game`;
+for (const [k, a] of Object.entries(A)) if (a >= FIRST_NEW && full.includes(a)) fires[k] = `${r3(mean(rows.map((r) => r.fires[a])))} a game`;
 const gs = rows.reduce((t, r) => t.map((x, i) => x + r.gift[i]), [0, 0, 0, 0]);
+const planted: Record<string, string> = {};
+plants.forEach((u, i) => {
+  const on = rows.flatMap((r) => (r.planted[i]?.[0] === 1 ? [r.planted[i]![1]] : [])), off = rows.flatMap((r) => (r.planted[i]?.[0] === 0 ? [r.planted[i]![1]] : []));
+  planted[NAME[u]] = o.mix ? `${mean(off).toFixed(3)} -> ${mean(on).toFixed(3)}  ${(mean(on) - mean(off)).toFixed(3)} ±${Math.hypot(se(on), se(off)).toFixed(3)}` : `${mean(on).toFixed(3)} ±${se(on).toFixed(3)}`;
+});
 const out = {
   n, games, deck: o.deck ?? 'today', args: rest.join(' '), secs: r3(secs),
   falls: r3(mean(rows.map((r) => r.fell))),
@@ -88,10 +112,10 @@ const out = {
   low: Math.min(...range), high: Math.max(...range),
   special: [r3(n * mean(rows.map((r) => r.special))), r3(n * se(rows.map((r) => r.special)))],
   winGlory: r3(mean(won.map((r) => { const w = r.win.indexOf(Math.max(...r.win)); return r.glory[w] / r.total[w]; }))), winTotal: r3(mean(won.map((r) => r.total[r.win.indexOf(Math.max(...r.win))]))),
-  giftMean: r3(gs[0] / gs[1]), hideMean: gs[3] ? r3(gs[2] / gs[3]) : null, fires, cards,
+  giftMean: r3(gs[0] / gs[1]), hideMean: gs[3] ? r3(gs[2] / gs[3]) : null, fires, planted, cards,
 };
 if (o.out) appendFileSync(o.out, JSON.stringify(out) + '\n');
-const { cards: cs, ...head } = out;
+const { cards: cs, planted: ps, ...head } = out;
 console.log(JSON.stringify(head));
+for (const [k, v] of Object.entries(ps)) console.log(`planted ${k.padEnd(10)} ${v}`);
 if (!o.quiet) for (const u of [...Array(DECK).keys()].filter((u) => u === NAME.indexOf(NAME[u]))) console.log(`${LIGHT[u] ? 'L' : 'D'} ${NAME[u].padEnd(13)} ${NAME.filter((x) => x === NAME[u]).length === 1 ? STR[u] : ' '} ever ${cs[NAME[u]].share.toFixed(2)} ±${cs[NAME[u]].se.toFixed(2)} (${cs[NAME[u]].held})  end ${cs[NAME[u]].end.toFixed(2)} (${cs[NAME[u]].ends})`);
-void SETS;

@@ -8,7 +8,7 @@ const NAMES = [
   'mammon', 'scapegoat', 'leviathan', 'belial', 'lilith', 'snare', 'legion', 'abaddon', 'temptation', 'beelzebub',
   // Candidates for the plain cards. Texts are in cards.ts, next to the names Robert would read.
   'spare', 'lock', 'reveal', 'slayDark', 'covet', 'defy', 'hide', 'slayLight',
-  'charity', 'pure', 'peek', 'guard', 'envyGlory', 'fifth', 'passSin', 'burn', 'hubrisGlory',
+  'charity', 'pure', 'peek', 'guard', 'envyGlory', 'fifth', 'passSin', 'burn', 'hubrisGlory', 'covetUp', 'envyGather', 'herald',
 ] as const;
 export type Ab = (typeof NAMES)[number];
 /** Ability numbers by name. */
@@ -28,7 +28,9 @@ WORLD_DECK.forEach((c, u) => {
 export const AMT = new Int8Array(NAB).fill(1);
 /** The policy's worth of holding an ability (drawing and utility), on the scale of the site bot's table. */
 export const WORTH = new Float64Array(NAB);
-for (const [k, v] of Object.entries({ hymn: 0.5, wisdom: 0.6, martyr: 0.35, seraphim: 0.5, cherubim: 0.3, abaddon: 0.5, leviathan: 0.6, lilith: 0.4, belial: 0.3, snare: 0.5, temptation: 0.5, providence: 0.5, mammon: 0.5, scapegoat: 0.3 })) WORTH[A[k as Ab]] = v;
+for (const [k, v] of Object.entries({ hymn: 0.5, wisdom: 0.6, martyr: 0.35, seraphim: 0.5, cherubim: 0.3, abaddon: 0.5, leviathan: 0.6, lilith: 0.4, belial: 0.3, snare: 0.5, temptation: 0.5, providence: 0.5, mammon: 0.5, scapegoat: 0.3,
+  spare: 0.4, lock: 0.3, reveal: 0.3, slayDark: 0.4, covet: 0.5, defy: 0.4, hide: 0.3, slayLight: 0.4, charity: 0.4, pure: 0.5, peek: 0.3, guard: 0.4, fifth: 0.3, passSin: 0.3, burn: 0.4, covetUp: 0.5, envyGather: 0.5, herald: 0.3,
+})) WORTH[A[k as Ab]] = v;
 
 export interface S {
   n: number; day: number; lap: number; ruin: number; first: number; held: boolean; rng: number;
@@ -67,7 +69,7 @@ function shuffle(s: { rng: number }, a: number[]) {
 
 // ---------------------------------------------------------------- decisions
 
-export const K = { gift: 0, action: 1, room: 2, look: 3, swap: 4, lose: 5, scape: 6, limit: 7, spare: 8, defy: 9, pass: 10, slay: 11, peek: 12 } as const;
+export const K = { gift: 0, action: 1, room: 2, look: 3, swap: 4, lose: 5, scape: 6, limit: 7, spare: 8, defy: 9, pass: 10, slay: 11, peek: 12, tell: 13 } as const;
 /** Actions are kind * 1000 + card (or Altar key). */
 export const ACT = { offer: 0, offerc: 1, exalt: 2, gHand: 3, gChoir: 4, tempt: 5, pass: 6, offerDown: 7, slay: 9, uHand: 10, uChoir: 11 } as const;
 
@@ -79,7 +81,7 @@ export interface Top {
   stats: Stats | null;
 }
 export interface Stats {
-  acts: number[]; ever: Set<number>[]; leader3: number[] | null; fires: number[]; chances: number[]; offeredUp: number;
+  acts: number[]; ever: Set<number>[]; leader3: number[] | null; fires: number[]; chances: number[];
   /** Signed strength and count of gifts and of facedown Offers, for what players should expect of them. */
   giftSum: number; giftN: number; hideSum: number; hideN: number; slides: number;
 }
@@ -172,6 +174,17 @@ function offered(s: S, seat: number, u: number, fromChoir: boolean, down: boolea
     const r = ready(s, seat, A.reveal), i = r < 0 ? -1 : s.aDown.findIndex((d, k) => d === 1 && !((s.aSeen[k] >> seat) & 1));
     if (i >= 0) { use(s, r); s.aDown[i] = 0; s.aSeen[i] = 255; }
   }
+  if (has(s, seat, A.herald)) {
+    // Every facedown card but your own counts, seen or not, so a replay of this turn offers the same choice.
+    const r = ready(s, seat, A.herald), downs = s.aKey.filter((_, i) => s.aDown[i] && s.aBy[i] !== seat);
+    if (r >= 0 && downs.length) {
+      use(s, r);
+      const k = ask(s, seat, K.peek, downs), i = s.aKey.indexOf(k);
+      s.aSeen[i] |= 1 << seat;
+      if (TOP?.snap) TOP.snap.aSeen[TOP.snap.aKey.indexOf(k)] |= 1 << seat; // the next choice may use what was seen
+      if (ask(s, seat, K.tell, [1, 0], s.aU[i])) { s.aDown[i] = 0; s.aSeen[i] = 255; }
+    }
+  }
   if (!has(s, seat, A.belial)) return;
   for (const b of s.choir[seat].filter((c) => AB[c] === A.belial && !s.used[c])) {
     const downs: number[] = []; for (let i = 0; i < s.aU.length; i++) if (s.aDown[i]) downs.push(s.aKey[i]);
@@ -190,6 +203,7 @@ function offered(s: S, seat: number, u: number, fromChoir: boolean, down: boolea
 }
 function snares(s: S, seat: number) { for (let i = 1; i < s.n; i++) { const q = (seat + i) % s.n, k = fire(s, q, A.snare); if (k) draw(s, q, k); } }
 
+const behind = (s: S, seat: number) => { for (let p = 0; p < s.n; p++) if (s.glory[p] > s.glory[seat]) return true; return false; };
 const unseen = (s: S, seat: number, i: number) => s.aDown[i] === 1 && !((s.aSeen[i] >> seat) & 1);
 /** How many equal facedown gifts one listed Gather stands for. */
 let DUP = 0;
@@ -216,7 +230,7 @@ export function actions(s: S, seat: number): number[] {
   return o;
 }
 
-function turn(s: S, seat: number) {
+export function turn(s: S, seat: number) {
   const act = ask(s, seat, K.action, actions(s, seat));
   const kind = Math.floor(act / 1000), a = act % 1000;
   const st = TOP?.stats;
@@ -243,12 +257,14 @@ function turn(s: S, seat: number) {
   }
   const i = s.aKey.indexOf(a), u = s.aU[i], by = s.aBy[i], down = s.aDown[i], seen = s.aSeen[i];
   // The taker now knows a facedown card, so what they decide next may use it.
-  if (TOP && down) TOP.snap!.aSeen[TOP.snap!.aKey.indexOf(a)] |= kind === ACT.uChoir ? 255 : 1 << seat;
+  if (TOP?.snap && down) TOP.snap.aSeen[TOP.snap.aKey.indexOf(a)] |= kind === ACT.uChoir ? 255 : 1 << seat;
   takeAltar(s, i);
   if (by >= 0 && by !== seat) {
     const c = fire(s, seat, A.covet); if (c) s.glory[seat] += c * AMT[A.covet];
     const g = fire(s, by, A.charity); if (g) s.glory[by] += g * AMT[A.charity];
   }
+  if (!down) { const c = fire(s, seat, A.covetUp); if (c) s.glory[seat] += c * AMT[A.covetUp]; }
+  if (behind(s, seat)) { const c = fire(s, seat, A.envyGather); if (c) s.glory[seat] += c * AMT[A.envyGather]; }
   const slayer = LIGHT[u] ? A.slayLight : A.slayDark;
   let slain = kind === ACT.slay;
   if ((kind === ACT.uHand || kind === ACT.uChoir) && ready(s, seat, slayer) >= 0) slain = ask(s, seat, K.slay, [1, 0], u) === 1;
@@ -278,7 +294,7 @@ function morning(s: S) {
 /** On a dark Day a Dark card is lost first. */
 const canLose = (s: S, seat: number) => { const c = s.choir[seat]; const d = c.filter((u) => !LIGHT[u]); return d.length ? d : c.slice(); };
 
-function losses(s: S, from: number, lightLost: number[]) {
+export function losses(s: S, from: number, lightLost: number[]) {
   for (let i = from; i < s.n; i++) {
     const seat = (s.first + i) % s.n;
     const opts = canLose(s, seat);
@@ -517,7 +533,7 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
     return pushes[k];
   };
   const r = (a: number) => ready(s, seat, a) >= 0;
-  let offerBonus = B.offer, offercBonus = 0, seraph = 0, covet = 0, room = 0, blind = 0;
+  let offerBonus = B.offer, offercBonus = 0, seraph = 0, covet = 0, up = 0, room = 0, blind = 0;
   if (!gift) {
     for (const u of choir) {
       if (s.used[u]) continue;
@@ -527,9 +543,11 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
         case A.martyr: offercBonus += offercBonus ? 0 : 0.6; break;
         case A.seraphim: seraph = 0.6; break;
         case A.covet: covet = N.glory * AMT[A.covet]; break;
-        case A.lock: case A.reveal: case A.peek: offerBonus += 0.2; break;
+        case A.covetUp: up = N.glory * AMT[A.covetUp]; break;
+        case A.envyGather: if (behind(s, seat)) { up += N.glory * AMT[A.envyGather]; blind += N.glory * AMT[A.envyGather]; } break;
+        case A.lock: case A.reveal: case A.herald: case A.peek: offerBonus += 0.2; break;
         case A.charity: offerBonus += 0.35; break;
-        case A.slayDark: case A.slayLight: blind = 0.3; break;
+        case A.slayDark: case A.slayLight: blind += 0.3; break;
         default:
       }
     }
@@ -560,6 +578,7 @@ export function scores(s: S, seat: number, opts: number[], gift: boolean, out: n
         const i = s.aKey.indexOf(u), c = s.aU[i];
         v = push(-SGN[c]) + (kind === ACT.gHand ? value(s, seat, c, false) + 0.45 * value(s, seat, c, true) : kind === ACT.gChoir ? value(s, seat, c, true) - room : N.glory * AMT[LIGHT[c] ? A.slayLight : A.slayDark]);
         if (covet && s.aBy[i] >= 0 && s.aBy[i] !== seat) v += covet;
+        if (up && !s.aDown[i]) v += up;
         break;
       }
       case ACT.tempt: v = value(s, seat, u, true) - room + 0.3; break;
@@ -595,6 +614,8 @@ export function policy(s: S, seat: number, kind: number, opts: number[], aux: nu
     let t = -1, w = 0; for (const u of canLose(s, seat)) { const v = threat(s, seat, u); if (v > t) { t = v; w = u; } }
     return value(s, seat, w, true) > N.glory * AMT[A.defy] ? 1 : 0;
   }
+  // Show the table a card that hurts the side you lean to, so someone takes it.
+  if (kind === K.tell) return SGN[aux] * (edge(s, seat) + B.light) < 0 ? 1 : 0;
   if (kind === K.slay) return N.glory * AMT[LIGHT[aux] ? A.slayLight : A.slayDark] > Math.max(value(s, seat, aux, false), s.choir[seat].length < cap(s, seat) ? value(s, seat, aux, true) : 0) ? 1 : 0;
   const wants = kind === K.swap ? (edge(s, seat) >= 0 ? 1 : -1) : 0;
   for (let j = 0; j < opts.length; j++) {
@@ -708,7 +729,7 @@ export interface GameOut { s: S; stats: Stats; first: number }
 export function playGame(seed: number, n: number, brains: (Mc | null)[], setup?: (s: S) => void): GameOut {
   const s = create(seed, n);
   setup?.(s);
-  const stats: Stats = { acts: new Array(12).fill(0), ever: s.choir.map((c) => new Set(c)), leader3: null, fires: new Array(NAB).fill(0), chances: new Array(NAB).fill(0), offeredUp: 0, giftSum: 0, giftN: 0, hideSum: 0, hideN: 0, slides: 0 };
+  const stats: Stats = { acts: new Array(12).fill(0), ever: s.choir.map((c) => new Set(c)), leader3: null, fires: new Array(NAB).fill(0), chances: new Array(NAB).fill(0), giftSum: 0, giftN: 0, hideSum: 0, hideN: 0, slides: 0 };
   let tick = 0;
   // A stream of its own for the choices, so they never disturb the deal.
   const own = { rng: (seed * 7919 + 13) | 0 };

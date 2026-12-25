@@ -5,6 +5,7 @@ export const TEXTS: Partial<Record<Ab, string>> = {
   spare: 'On a dark Day, you may let the player on your right lose nothing. If you do, gain 1 Glory.',
   lock: 'When you Offer a card, no one else may Gather it.',
   reveal: 'When you Offer, turn a facedown Altar card face up.',
+  herald: 'When you Offer, look at a facedown Altar card, and you may turn it face up.',
   slayDark: 'When you Gather a Dark card, you may discard it and gain 1 Glory.',
   covet: 'When you Gather a card another player Offered, gain 1 Glory.',
   defy: 'On a dark Day, you may pay 1 Glory to lose no card.',
@@ -18,14 +19,17 @@ export const TEXTS: Partial<Record<Ab, string>> = {
   fifth: 'Your Choir can hold 5 cards.',
   passSin: "On a dark Day, put the card your Choir loses into another player's hand.",
   burn: 'When you Offer a card from your Choir, gain 1 more Glory.',
+  covetUp: 'When you Gather a face-up card, gain 1 Glory.',
+  envyGather: 'When you Gather, if another player has more Glory than you, gain 1 Glory.',
   hubrisGlory: 'If the world falls, worth 1 more for each player with less Glory than you.',
 };
 
 /** Named decks: which plain card has which ability (`ability:amount` when it pays or costs more than 1). */
 export const SETS: Record<string, string> = {
   today: '',
-  first: 'Mercy:spare,Sanctuary:lock,Gabriel:reveal,Michael:slayDark,Envy:covet,Hubris:defy,Azazel:hide,Moloch:slayLight',
-  second: 'Mercy:charity,Sanctuary:pure,Gabriel:peek,Michael:guard,Envy:envyGlory,Hubris:fifth,Azazel:passSin,Moloch:burn',
+  first: 'Mercy:spare,Sanctuary:pure,Gabriel:reveal,Michael:slayDark,Envy:covetUp,Hubris:defy,Azazel:hide,Moloch:slayLight',
+  third: 'Mercy:spare,Sanctuary:pure,Gabriel:herald,Michael:slayDark,Envy:covet,Hubris:defy,Azazel:hide,Moloch:slayLight',
+  second: 'Mercy:charity,Sanctuary:lock,Gabriel:peek,Michael:guard,Envy:envyGather,Hubris:fifth,Azazel:passSin,Moloch:burn',
 };
 export function applyDeck(name: string) {
   AB.set(BASE_AB);
