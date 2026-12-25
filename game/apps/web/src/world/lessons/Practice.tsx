@@ -167,7 +167,7 @@ export function Practice() {
     const d = day.dusk!, paid: Color = d.held ? 'light' : 'dark';
     head = d.glory ? `You gain ${d.glory} Glory` : 'You gain no Glory tonight';
     say = <>
-      <p>The world {d.held ? 'held' : 'slid'}, so each Choir with more {SIDE[paid]} than {SIDE[other(paid)]} gains 1 Glory{d.full && d.glory ? ', or 2 if it is full with 4 cards' : ''}. {d.lean === paid ? 'Yours does.' : !d.choir.length ? 'Yours is empty.' : d.lean ? `Yours has more ${SIDE[d.lean]}.` : 'Yours is even.'}</p>
+      <p>The world {d.held ? 'held' : 'slid'}, so each Choir with more {SIDE[paid]} than {SIDE[other(paid)]} gains 1 Glory{d.full && d.glory ? `, or 2 if it is full with ${WORLD_RULES.choirMax} cards` : ''}. {d.lean === paid ? 'Yours does.' : !d.choir.length ? 'Yours is empty.' : d.lean ? `Yours has more ${SIDE[d.lean]}.` : 'Yours is even.'}</p>
       {d.held
         ? <p>If it had slid, Choirs with more Dark would gain instead, and everyone would lose a Choir card.</p>
         : <p>A slide also costs everyone a Choir card. {d.lost !== null ? <>The player on your left picks yours, a Dark one if you have one: you lose {WORLD_DECK[d.lost].def.name}.</> : 'You had none to lose.'}</p>}
@@ -241,7 +241,7 @@ function Sum(p: { d: Dusk }) {
   return (
     <div class={`ln-sum ${d.held ? 'light' : 'dark'}`}>
       <p><Sided side="light" n={d.light} /> <i>minus</i> <Sided side="dark" n={d.dark} />{d.abaddon > 0 && <> <i>minus</i> <span class="ln-sided dark">{d.abaddon} for your Abaddon</span></>} <i>is</i> <b class="num">{d.total}</b></p>
-      <p class="ln-verdict"><SideMark side={d.held ? 'light' : 'dark'} />{d.held ? `It needed ${d.need}, so the world holds.` : `It needed ${d.need}, so the world slides${d.steps === 2 ? ' two steps, because it was short by 5 or more' : ' one step'}.`}</p>
+      <p class="ln-verdict"><SideMark side={d.held ? 'light' : 'dark'} />{d.held ? `It needed ${d.need}, so the world holds.` : `It needed ${d.need}, so the world slides${d.steps === 2 ? ` two steps, because it was short by ${WORLD_RULES.big} or more` : ' one step'}.`}</p>
     </div>
   );
 }

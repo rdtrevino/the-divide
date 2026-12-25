@@ -8,6 +8,7 @@ One shared world that everyone keeps alive or lets fall (`design/shared-world.md
 - **Rules:** `rules/The_Divide_Rulebook_v16.md` and its quick guide. Rulebook v15 (V45) is unchanged and is now called the classic game.
 - **Engine:** `packages/engine/src/world/`: a 68-card test deck (20 abilities, 8 plain cards), rules, player views and computer players, with tests.
 - **Site:** the lobby chooses between the new rules (the default for new tables) and Classic. New table, Learn, Rules and Cards pages; the classic ones moved to `/learn/classic`, `/rules/classic` and `/cards/classic`.
+- **Learn (December 25):** the new-rules page became one practice Day you play against two scripted players, run by the engine.
 
 ## Core validation (November 19, 2026)
 

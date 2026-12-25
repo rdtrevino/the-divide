@@ -114,6 +114,15 @@ The log is a 300px column at the right. At 1080px wide and below it becomes a pa
 - **The world track** sits in the top bar: five steps, filled violet as the world slides.
 - **Outlook.** Under your cards: the side you hold now, and your points if the world survives or falls.
 
+### Learn: the practice Day
+
+`src/world/lessons/` and `src/styles/learn.css`. One idea per screen, with one thing to do, on the shared-world table's own cards, marks and words.
+
+- **Three parts:** what to know (title and at most a few lines), the table, and the dock with the one ask. On phones the dock stays at the bottom; from 1000px the words and the dock sit left of the table.
+- **The table shows the moves.** Between the Altar, your Choir and your hand, small arrows name the move that goes that way: Offer up to the Altar, Gather down from it, Exalt up to your Choir. Tapping a card lights the paths it can take and outlines where it would land in thin gold; the dock then offers those moves.
+- **Cards fill the height.** Card sizes come from the screen's height as well as its width, so tall phones get larger cards rather than empty bands, and nothing scrolls except on phones held sideways.
+- **Others act one at a time,** 1.5 seconds apart, with a button to skip ahead. With reduced motion they all act at once.
+
 ## Cards
 
 Card faces follow the printed deck. Every measure on a face is in `em`, and the font size follows the card width, so one design scales from thumbnail to full size.
