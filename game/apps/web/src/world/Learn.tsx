@@ -78,7 +78,7 @@ const STEPS: Step[] = [
     title: 'One shared world', part: 'The idea',
     body: <>
       <p>Each Day everyone gives cards to a shared <b>Altar</b>. With enough Light, the world holds. Without it, the world slides toward ruin.</p>
-      <p><b>If the world survives 7 Days, a Light player wins. If it falls, a Dark player wins.</b> There is at most one winner.</p>
+      <p><b>If the world survives 7 Days, a Light player wins. If it falls, a Dark player wins.</b></p>
       <p>Nobody deals you a side. The cards you keep decide it, and you can change your mind.</p>
     </>,
     side: () => <Demo><WorldTrack ruin={2} fall={5} /><p class="learn-note">Five steps and it falls. This world has slid twice.</p><Row cards={[uid('providence', 2), uid('mammon', 2)]} /></Demo>,
@@ -116,8 +116,8 @@ const STEPS: Step[] = [
     title: 'Glory, and the price of a dark Day', part: 'A Day',
     body: <>
       <p>Your Choir leans to whichever color has more strength in it. If the world held and you lean Light, or it slid and you lean Dark, gain <b>1 Glory</b>. A <b>full Choir of 4 gains 2</b>.</p>
-      <p>If the world slid, everyone also loses a Choir card. The player on your <b>left</b> picks it, and must take a Dark one if you have one.</p>
-      <p class="muted">Then draw 2 cards, keep up to 5, and the first player passes left.</p>
+      <p>If the world fell, the game ends here. If it only slid, everyone also loses a Choir card. The player on your <b>left</b> picks it, and must take a Dark one if you have one.</p>
+      <p class="muted">After Day 7 the game ends. Otherwise draw 2 cards, keep up to 5, and the first player passes left.</p>
     </>,
     side: () => <Demo><div class="zone-label">A full Choir that leans Light</div><Row cards={[uid('michael'), uid('martyr', 2), uid('hymn', 1), uid('snare', 1)]} /><p class="learn-note">Light 6, Dark 1. When the world holds, it earns <b>2 Glory</b>. On a dark Day it earns nothing, and loses the Snare.</p></Demo>,
   },
@@ -125,7 +125,7 @@ const STEPS: Step[] = [
     title: 'The end: which side are you?', part: 'The end',
     body: <>
       <p>Everyone reveals their hand. Add up the strength of all your Light and all your Dark cards, Choir and hand. The bigger total is your side.</p>
-      <p>Only players on the world's side can win. They score Glory, plus the strength of matching Choir cards, plus 1 for each matching hand card, plus abilities. <b>Most points wins.</b></p>
+      <p>Only players on the world's side can win. They score Glory, plus the strength of matching Choir cards, plus 1 for each matching hand card, plus abilities. <b>Most points wins.</b> If players tie, the one with more strength on that side wins. If they still tie, they share the win.</p>
       <p class="muted">If no one is on the right side, everyone loses.</p>
     </>,
     side: (t) => <End {...t} />, ask: 'Change how the world ends, or one card in this hand.',
