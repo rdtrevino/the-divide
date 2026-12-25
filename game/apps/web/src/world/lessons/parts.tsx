@@ -1,6 +1,5 @@
-// Small pieces both new Learn directions share.
+// Small pieces of the Learn page.
 import { WORLD_DECK, type Color } from '@divide/engine';
-import type { ComponentChildren } from 'preact';
 import { SideMark } from '../../components/Marks';
 import { Link } from '../../lib/router';
 import { SIDE } from '../bits';
@@ -30,12 +29,11 @@ export function Bar(p: { at: number; of: number; onBack?: () => void }) {
   );
 }
 
-/** The last thing on both: start a first game, or read the rest. */
-export function StartATable(p: { children?: ComponentChildren }) {
+/** The three moves, written between the places they join: the Altar above, your Choir and hand below. */
+export function Paths(p: { moves: string[]; on: string[] }) {
   return (
-    <>
-      <Link href="/" class="btn primary big">Start a table</Link>
-      <p class="ln-quiet">{p.children}<Link href="/rules">Read the full rules</Link></p>
-    </>
+    <p class="ln-paths" aria-hidden="true">
+      {p.moves.map((m) => <span class={p.on.includes(m) ? 'on' : ''}><svg {...line}><path d={m === 'gather' ? 'M12 4v16M6 14l6 6 6-6' : 'M12 20V4M6 10l6-6 6 6'} /></svg>{m[0].toUpperCase() + m.slice(1)}</span>)}
+    </p>
   );
 }

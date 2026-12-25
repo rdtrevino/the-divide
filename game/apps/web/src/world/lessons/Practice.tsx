@@ -1,11 +1,12 @@
-// Learn, direction A: play one practice Day at a small table. The engine runs it; the learner makes every choice of their own.
+// Learn to play: one practice Day at a small table. The engine runs it; the learner makes every choice of their own.
 import { WORLD_DECK, WORLD_RULES, type Color, type WorldStanding, type WorldView } from '@divide/engine';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ActionIcon, SideMark } from '../../components/Marks';
 import { useFlip } from '../../lib/flip';
+import { Link } from '../../lib/router';
 import { SIDE, WCard, WorldTrack } from '../bits';
-import { Bar, Named, Sided, StartATable, Tally, sumOf } from './parts';
+import { Bar, Named, Paths, Sided, Tally, sumOf } from './parts';
 import { ANA, BEN, NAMES, YOU, practise, uidOf, type Beat, type Dusk } from './day';
 
 const AIM = 0, SIDES = 1, GIFT = 2, TURN1 = 3, TURN2 = 4, COUNT = 5, PAY = 6, END = 7, SCREENS = 8;
@@ -41,16 +42,21 @@ export function Practice() {
   const choose = (id: string) => { setChoices([...choices, id]); setPicked(null); if (at === GIFT) setAt(TURN1); else setShown(1); };
   const back = at === AIM ? undefined : acted ? () => show(at) : () => show(at - 1);
 
+  // The button you pressed is gone on the next screen and after a move, so the keyboard starts again from the title.
   const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = false; return; } window.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }, [at]);
+  useEffect(() => { window.scrollTo(0, 0); }, [at]);
+  useEffect(() => { if (first.current) { first.current = false; return; } title.current?.focus({ preventScroll: true }); }, [at, acted]);
 
   const table: WorldView = acted ? beats[Math.max(0, Math.min(shown, beats.length) - 1)].view
-    : at === TURN2 ? day.laps[0][2].view : at === TURN1 ? day.gifted! : at === END ? day.dusk!.after.view : day.deal;
+    : at === TURN2 ? day.laps[0][2].view : at === TURN1 ? day.gifted! : at === END ? day.dusk!.after : day.deal;
   const me = table.players[YOU];
   const can = (id: string) => !acted && day.options.includes(id);
   const tap = (key: string) => (acted || (at !== GIFT && lap === null) ? undefined : () => setPicked(picked === key ? null : key));
   const pickedUid = picked?.startsWith('c') ? Number(picked.slice(1)) : null;
   const slot = picked?.startsWith('a') ? table.altar.find((a) => a.key === Number(picked.slice(1))) : undefined;
+
+  // The moves the card you tapped can make, or the one you just made: their paths light up on the table.
+  const moves = lap === null ? [] : acted ? (shown <= 1 ? [beats[0].kind === 'offerc' ? 'offer' : beats[0].kind] : []) : slot ? ['gather'] : pickedUid === null ? [] : me.hand!.includes(pickedUid) ? ['offer', 'exalt'] : ['offer'];
 
   const mine = (uids: number[], label: ComponentChildren, cls = '') => (
     <section class={`ln-zone ${cls}`}>
@@ -75,7 +81,7 @@ export function Practice() {
             </div>
           );
         })}
-        {!table.altar.length && <p class="ln-empty">Empty until everyone gives a card</p>}
+        {!table.altar.length && NAMES.map(() => <i class="ln-slot" />)}
       </div>
     </section>
   );
@@ -91,7 +97,7 @@ export function Practice() {
   let head: ComponentChildren, say: ComponentChildren, scene: ComponentChildren, dock: ComponentChildren;
   if (at === AIM) {
     head = 'Two ways to win';
-    say = <p>Everyone shares one world. It has to last {WORLD_RULES.days} Days. If it slides {WORLD_RULES.fall} steps, it falls.</p>;
+    say = <p>Everyone shares one world, for up to {WORLD_RULES.days} Days. If it slides {WORLD_RULES.fall} steps in that time, it falls. If not, it survives.</p>;
     scene = <>
       <div class="ln-ways">
         <div class="light"><WCard uid={uidOf('knowledge', 2)} compact /><p><b>If the world survives,</b> only a <Side side="light" /> player can win.</p></div>
@@ -118,9 +124,9 @@ export function Practice() {
     const seen = table.altar.filter((a) => a.uid !== null).map((a) => a.uid!), hidden = table.altar.length - seen.length;
     head = acted ? (playing ? 'Everyone takes a turn' : lap === 0 ? 'First round done' : 'Second round done') : lap === 0 ? 'Your turn' : 'Your second turn';
     say = acted ? null : lap === 0
-      ? <p>The three gifts are shuffled, so nobody knows who gave what. Now make one move. Tap any card to see its moves.</p>
+      ? <p>Nobody knows who gave which card. Now make one move: tap a card to see where it can go.</p>
       : <p>Face up on the Altar: <Sided side="light" n={sumOf(seen, 'light')} />, <Sided side="dark" n={sumOf(seen, 'dark')} />. {hidden === 1 ? 'One card is' : `${hidden} cards are`} still facedown. Try a move you haven't made.</p>;
-    scene = <>{others}{altar}{choir}{hand}</>;
+    scene = <>{others}{altar}<Paths moves={['offer', 'gather']} on={moves} />{choir}<Paths moves={['exalt']} on={moves} />{hand}</>;
     dock = acted ? (
       <>
         <ol class="ln-beats" aria-live="polite">{beats.slice(0, shown).map((b) => <li>{told(b)}</li>)}</ol>
@@ -129,7 +135,7 @@ export function Practice() {
     ) : pickedUid !== null && me.hand!.includes(pickedUid) ? (
       <Pick uid={pickedUid} ability>
         <Act kind="offer" name="Offer it" does="+1 Glory, face up" on={() => choose(`offer:${pickedUid}`)} ok={can(`offer:${pickedUid}`)} />
-        <Act kind="exalt" name="Exalt it" does="Its ability starts" on={() => choose(`exalt:${pickedUid}`)} ok={can(`exalt:${pickedUid}`)} />
+        <Act kind="exalt" name="Exalt it" does="Into your Choir" on={() => choose(`exalt:${pickedUid}`)} ok={can(`exalt:${pickedUid}`)} />
       </Pick>
     ) : pickedUid !== null ? (
       <Pick uid={pickedUid} ability working>
@@ -137,14 +143,14 @@ export function Practice() {
       </Pick>
     ) : slot ? (
       <Pick uid={slot.uid}>
-        <Act kind="gather" name="Gather to hand" does="Only you see it" on={() => choose(`gather:hand:${slot.key}`)} ok={can(`gather:hand:${slot.key}`)} />
-        <Act kind="gather" name="Gather to Choir" does="Everyone sees it" on={() => choose(`gather:choir:${slot.key}`)} ok={can(`gather:choir:${slot.key}`)} />
+        <Act kind="gather" name="Gather to hand" does={slot.uid === null ? 'Only you see it' : 'Everyone saw it go'} on={() => choose(`gather:hand:${slot.key}`)} ok={can(`gather:hand:${slot.key}`)} />
+        <Act kind="gather" name="Gather to Choir" does="Face up, all see it" on={() => choose(`gather:choir:${slot.key}`)} ok={can(`gather:choir:${slot.key}`)} />
       </Pick>
     ) : (
       <dl class="ln-moves">
-        <div><ActionIcon action="offer" /><dt>Offer</dt><dd>Put a card on the Altar for 1 Glory, a point.</dd></div>
-        <div><ActionIcon action="exalt" /><dt>Exalt</dt><dd>Move a card to your Choir. Its ability works there.</dd></div>
-        <div><ActionIcon action="gather" /><dt>Gather</dt><dd>Take a card from the Altar and keep it.</dd></div>
+        <div><ActionIcon action="offer" /><dt>Offer</dt><dd>To the Altar, for 1 Glory (a point)</dd></div>
+        <div><ActionIcon action="exalt" /><dt>Exalt</dt><dd>To your Choir, where abilities work</dd></div>
+        <div><ActionIcon action="gather" /><dt>Gather</dt><dd>From the Altar, to hand or Choir</dd></div>
       </dl>
     );
   } else if (at === COUNT) {
@@ -174,18 +180,21 @@ export function Practice() {
     </>;
     dock = next('See how you win');
   } else {
-    const { survives, falls } = day.dusk!.after, side = survives.side;
+    const { survives, falls } = table.outlook!, side = survives.side;
     head = 'Most points on the right side wins';
     say = <p>The game ends after Day {WORLD_RULES.days}, or as soon as the world falls. {side ? <>Your cards now make you <Side side={side} />{side === 'light' ? '' : ', and you began the Day as Light'}.</> : <>Your Light and Dark are now even, so you are on no side.</>} If the game ended now:</p>;
     scene = <>
       <div class="ln-ends"><Ending world="survives" s={survives} side="light" /><Ending world="falls" s={falls} side="dark" /></div>
       {choir}{hand}
     </>;
-    dock = <StartATable><button class="ln-link" onClick={() => show(GIFT)}>Play the Day again</button></StartATable>;
+    dock = <>
+      <Link href="/" class="btn primary big">Start a table</Link>
+      <p class="ln-quiet"><button class="ln-link" onClick={() => show(GIFT)}>Play again</button><Link href="/rules">Full rules</Link><Link href="/learn/classic">Classic game</Link></p>
+    </>;
   }
 
   return (
-    <div class={`ln ln-play wt-learn at-${at}`} ref={root}
+    <div class={`ln at-${at}${acted ? '' : moves.map((m) => ` go-${m}`).join('')}`} ref={root}
       onKeyDown={(e) => { if (e.key === 'Escape') setPicked(null); }}>
       <Bar at={at} of={SCREENS} onBack={back} />
       <main class="ln-main">
@@ -216,7 +225,7 @@ function Pick(p: { uid: number | null; ability?: boolean; working?: boolean; chi
   return (
     <div class="ln-picked">
       <p class="ln-pick" aria-live="polite">
-        {!c ? 'A facedown card. It could be Light or Dark.' : p.ability ? <><b>{c.def.name}:</b> {c.def.text} <span class="muted">{p.working ? 'This ability works now, as it is in your Choir.' : 'This ability works only in your Choir.'}</span></>
+        {!c ? 'A facedown card. It could be Light or Dark.' : p.ability ? <><b>{c.def.name}:</b> {c.def.text ? <>{c.def.text} <span class="muted">{p.working ? 'Works in your Choir, so it stops if you Offer it.' : 'Works only in your Choir.'}</span></> : 'This card has no ability.'}</>
           : <><b>{c.def.name}:</b> taking it removes {c.strength} {SIDE[c.def.color]} from the Altar.</>}
       </p>
       <div class="ln-acts">{p.children}</div>

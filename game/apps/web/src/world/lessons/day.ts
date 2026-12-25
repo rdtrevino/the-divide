@@ -1,6 +1,6 @@
 // The practice Day behind Learn: the real engine, with the cards stacked and the other two players scripted.
 // Everything the page says about the Day is read from what the engine did, so it always matches the rules.
-import { WORLD_DECK, WORLD_RULES, WorldGame, colorOf, scoreFor, worldViewFor, type Color, type Decision, type WorldState, type WorldView } from '@divide/engine';
+import { WORLD_DECK, WORLD_RULES, WorldGame, colorOf, worldViewFor, type Color, type Decision, type WorldState, type WorldView } from '@divide/engine';
 
 export const uidOf = (id: string, strength: number) => WORLD_DECK.find((c) => c.def.id === id && c.strength === strength)!.uid;
 export const YOU = 0, ANA = 1, BEN = 2;
@@ -17,8 +17,8 @@ const CHOIRS = [
   [uidOf('martyr', 1), uidOf('leviathan', 3)],
   [uidOf('covenant', 2), uidOf('temptation', 1)],
 ];
-/** The cards the learner's abilities may draw, first to last. */
-const NEXT = [uidOf('tree-of-life', 1), uidOf('providence', 2), uidOf('jubilee', 1), uidOf('covenant', 3)];
+/** The cards the learner's abilities may draw, first to last. Two moves draw at most two. */
+const NEXT = [uidOf('tree-of-life', 1), uidOf('providence', 2)];
 
 function deal(s: WorldState) {
   s.first = YOU;
@@ -43,7 +43,7 @@ function scripted(s: WorldState, d: Decision): string {
 }
 
 /** One thing somebody did, and the table right after it. */
-export interface Beat { seat: number; kind: string; uid: number | null; to: 'hand' | 'choir' | null; from: 'hand' | 'choir' | null; yours: boolean; drew: string[]; view: WorldView }
+export interface Beat { seat: number; kind: string; uid: number | null; to: 'hand' | 'choir' | null; yours: boolean; drew: string[]; view: WorldView }
 
 export interface Dusk {
   altar: { uid: number; by: number | null }[];
@@ -51,7 +51,8 @@ export interface Dusk {
   /** The learner's Choir as the Evening found it. */
   lean: Color | null; full: boolean; choir: number[];
   glory: number; lost: number | null;
-  after: { view: WorldView; survives: ReturnType<typeof scoreFor>; falls: ReturnType<typeof scoreFor>; sideBefore: Color | null };
+  /** The table when the Evening is over. Its outlook is what the learner would score if the game ended there. */
+  after: WorldView;
 }
 
 export interface Practice { deal: WorldView; gifted: WorldView | null; laps: Beat[][]; options: string[]; dusk: Dusk | null }
@@ -80,8 +81,7 @@ export function practise(choices: string[]): Practice {
     const drew = g.state.log.slice(logged).flatMap((e) => (e.kind === 'draw' ? /^You draws .*\((.+)\)$/.exec(e.text)?.[1] ?? [] : []));
     const ended = g.state.days.length > 0 || g.state.phase !== 'turns';
     out.laps[lap - 1].push({
-      seat: d.seat, kind, uid, to: kind === 'gather' ? (a as 'hand' | 'choir') : null, from: kind === 'offerc' ? 'choir' : kind === 'offer' ? 'hand' : null,
-      yours: slot?.by === YOU, drew: ended ? [] : drew,
+      seat: d.seat, kind, uid, to: kind === 'gather' ? (a as 'hand' | 'choir') : null, yours: slot?.by === YOU, drew: ended ? [] : drew,
       // The last action runs straight on into the Evening; it never touches the learner's cards or the Altar.
       view: ended ? before : view(),
     });
@@ -99,12 +99,11 @@ function dusk(g: WorldGame, before: WorldView): Dusk {
   const night = structuredClone(s);
   night.players[YOU].hand = me.hand.slice(0, -WORLD_RULES.draw);
   const was = before.players[YOU];
-  const { light, dark } = before.outlook!.survives;
   const lost = was.choir.find((u) => !me.choir.includes(u)) ?? null;
   const all = strength(uids, 'light'), against = strength(uids, 'dark');
   return {
     altar, light: all, dark: against, abaddon: all - against - day.total, total: day.total, need: day.need, held: day.total >= day.need, steps: day.move, ruin: day.ruin,
     lean: was.lean, full: was.choir.length >= WORLD_RULES.choirMax, choir: was.choir, glory: me.glory - was.glory, lost,
-    after: { view: worldViewFor(night, YOU), survives: scoreFor(night, YOU, true, true), falls: scoreFor(night, YOU, false), sideBefore: light > dark ? 'light' : dark > light ? 'dark' : null },
+    after: worldViewFor(night, YOU),
   };
 }

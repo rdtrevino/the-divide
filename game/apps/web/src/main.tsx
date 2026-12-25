@@ -10,8 +10,6 @@ import { Room } from './pages/Room';
 import { Rules } from './pages/Rules';
 import { Stats } from './pages/Stats';
 import { WorldCards } from './world/Cards';
-import { WorldLearn } from './world/Learn';
-import { Pictures } from './world/lessons/Pictures';
 import { Practice } from './world/lessons/Practice';
 import './styles/base.css';
 import './styles/card.css';
@@ -32,10 +30,7 @@ function App() {
   else if (path.startsWith('/rules/classic')) page = <Rules key="classic" classic />;
   else if (path.startsWith('/rules')) page = <Rules key="world" />;
   else if (path.startsWith('/learn/classic')) page = <Learn />;
-  // Two new directions for Learn, side by side until one is chosen (issue #57).
-  else if (path.startsWith('/learn/a')) page = <Practice />;
-  else if (path.startsWith('/learn/b')) page = <Pictures />;
-  else if (path.startsWith('/learn')) page = <WorldLearn />;
+  else if (path.startsWith('/learn')) page = <Practice />;
   else if (path.startsWith('/stats')) page = <Stats />;
   else if (game) page = <Replay id={game[1]} />;
   return (
