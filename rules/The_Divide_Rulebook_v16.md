@@ -16,7 +16,7 @@ Every card you give is one you could have kept. The cards you keep, in your **Ch
 
 - **If the world survives**, only players who hold more Light than Dark can win.
 - **If the world falls**, only players who hold more Dark than Light can win.
-- **There is at most one winner:** the player with the most points among those who can win.
+- **The most points wins,** among those who can win. A full tie shares the win.
 
 ---
 
@@ -60,11 +60,11 @@ You may also pass.
 
 **A Choir holds 4 cards.** To add a fifth, first discard one of the four.
 
-If you Gather a facedown card into your hand, only you see it. If you Gather it into your Choir, everyone does.
+If you Gather a facedown card into your hand, only you see it. If you Gather it into your Choir, everyone does, before you make room for it.
 
 ### Evening
 
-1. **Reveal the Altar.** Add up the strength of the Light cards, then subtract the strength of the Dark cards.
+1. **Reveal the Altar.** Add up the strength of the Light cards, then subtract the strength of the Dark cards. Discard the Altar.
 2. **Move the world.** Compare the total with the Light the Day needs:
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -77,7 +77,7 @@ If you Gather a facedown card into your hand, only you see it. If you Gather it 
 3. **Evening Glory.** Add up the strength of your Choir's Light cards and of its Dark cards. Your Choir **matches the Day** if the world held and it has more Light, or if the world slid and it has more Dark. A matching Choir gains **1 Glory**, or **2 if it is full** (4 cards). A tied Choir gains nothing.
 4. **If the world reached the fifth step, it falls.** The game ends now. Skip the rest of the Evening.
 5. **The price of a dark Day.** If the world slid, every player loses a card from their Choir. Go in turn order. The player on your **left** chooses the card, and must choose a **Dark** card if you have one. It is discarded.
-6. **Clear and draw.** Discard the Altar. After Day 7 the game ends here. Otherwise everyone draws **2 cards**, then discards down to **5**. The first player passes to the left.
+6. **Draw.** After Day 7 the game ends here. Otherwise everyone draws **2 cards**, then discards down to **5**. The first player passes to the left.
 
 ---
 
@@ -113,7 +113,7 @@ Talk as much as you like. Deals, threats and promises are allowed, and none of t
 Abilities work only while the card is in your Choir.
 
 * **Once a Day.** Each card's ability works at most once a Day.
-* **No chains.** An ability never sets off another ability.
+* **No chains.** An ability never sets off another ability. The only exceptions react to Scapegoat and Temptation: **Martyr** when a card leaves your Choir, **Lilith** when one is discarded from another player's Choir, **Snare** when another player uses Temptation, and **Beelzebub** when another player loses a Light card to Scapegoat.
 * **Copies add up.** Two copies of a card in one Choir both work.
 
 ### Light cards
@@ -152,16 +152,16 @@ Abilities work only while the card is in your Choir.
 
 ## Rulings
 
-* **A card doesn't react to its own move.** Seraphim doesn't draw when it is Exalted itself, and Martyr doesn't draw when it leaves. Scapegoat is the exception, as its text says.
+* **A card doesn't react to its own move.** Seraphim doesn't draw when it is Exalted itself, and Martyr doesn't draw when it leaves. Scapegoat is the exception, as its text says. If you discard Seraphim to make room for a Light card you Exalt, it still draws.
 * **Wisdom and Belial** work after your Offer lands. If you Offer the card itself from your Choir, its ability doesn't work.
 * **Belial** looks at any facedown card on the Altar. You may swap it with a card from your hand. The new card stays facedown in the same place.
 * **Cherubim** lets you choose the card you lose, but a Dark card still goes first.
 * **Scapegoat** works only when it is the card you lose on a dark Day. You choose the player and the card. The card you choose can't set off another Scapegoat.
 * **Beelzebub** counts Light cards other players lost this Evening, including to a Scapegoat. It pays only if it is still in your Choir.
 * **Lilith** takes a card discarded from another player's Choir for any reason: making room, a dark Day, Scapegoat or Temptation. It doesn't take an Offered card. If two players have Lilith, the first one to the left of the player who lost the card takes it.
-* **Temptation** counts as your Gather. The card you take goes into your Choir.
-* **Markers** on Providence and Mammon are lost when the card leaves the Choir.
+* **Temptation** counts as your Gather. The card you take goes into your Choir. Temptation is discarded first, so a full Choir needs no other discard.
+* **Markers** on Providence and Mammon are lost when the card leaves the Choir. Mammon still gets its marker on the slide that ends the world.
 * **Hymn and Abaddon** count before you compare the Altar with what the Day needs.
-* **Leviathan** draws before Choir cards are lost.
+* **Leviathan** draws before Choir cards are lost. On the slide that ends the world, it draws nothing.
 * **Jubilee** needs Day 7 itself to hold. If the world slides on Day 7 but survives, Jubilee adds nothing.
 * **The deck runs out:** shuffle the discard pile into a new deck.

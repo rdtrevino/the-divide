@@ -24,7 +24,7 @@ Deal everyone **4 cards in hand** and **2 face up** as their **Choir** (a Choir 
 
 **Evening.**
 
-1. Reveal the Altar: Light strength minus Dark strength.
+1. Reveal the Altar: Light strength minus Dark strength. Then discard it.
 2. Compare it with the Light needed.
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -35,17 +35,18 @@ Deal everyone **4 cards in hand** and **2 face up** as their **Choir** (a Choir 
 |---|---|
 | Enough | Holds. 5 or more over: climbs back 1 step |
 | Short | Slides 1 step. 5 or more short: 2 steps |
-| On the 5th step | Falls. The game ends |
+| On the 5th step | Falls |
 
 3. **Glory:** if your Choir matches the Day (more Light when it held, more Dark when it slid), gain **1**, or **2 with a full Choir**.
-4. **Dark Day:** if the world slid, the player on your **left** picks a card you lose from your Choir, a Dark one first.
-5. Draw **2**, discard down to **5**. The first player passes left.
+4. **If the world fell,** the game ends now.
+5. **Dark Day:** if the world slid, the player on your **left** picks a card you lose from your Choir, a Dark one first.
+6. **After Day 7** the game ends. Otherwise draw **2**, then discard down to **5**. The first player passes left.
 
 ## The end
 
 1. **Your side:** add up the strength of all your Light and all your Dark cards, Choir and hand. The bigger total is your side. Tied: you can't win.
 2. **World survived:** only Light players can win. **World fell:** only Dark players can.
-3. **Points, for cards of the winning color:** Choir cards score their strength, hand cards score 1 each. Add your Glory and any abilities. **Most points wins.**
+3. **Points, for cards of the winning color:** Choir cards score their strength, hand cards score 1 each. Add your Glory and any abilities. **Most points wins.** Tied: the most strength on the winning side wins. Still tied: share the win.
 4. **Nobody on the right side? Everyone loses.**
 
 ## What to watch for in your first game

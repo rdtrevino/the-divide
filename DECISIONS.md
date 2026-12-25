@@ -4,6 +4,7 @@ One line per decision, newest first: what was decided, why, and where the eviden
 
 | Date | Decision | Why | Evidence |
 |---|---|---|---|
+| 2026-12-24 | **The new-rules texts match the game**: rulebook v16, its quick guide and the Learn page now say what the engine does (shared wins, the last Evening's order, the exceptions to "no chains"). No rule, card or balance change | Robert: "Yes, match the game". Whoever follows the written rules should play and score exactly as the site does | Issue #55; `game/packages/engine/src/world/rules.ts` |
 | 2026-12-24 | **A new core goes to the site for playtesting: one shared world** (rulebook v16). New tables start on it; the classic game (V45) stays, chosen in the lobby | Robert: test it with friends online. Bots: every lazy plan loses, building early pays, no card outside 0.74 to 1.10 | `design/shared-world.md` |
 | 2026-12-24 | **Games where no one is on the right side stay: everyone loses** (6% with 4 players, 9% with 3) | Nearly all are worlds that fell while everyone was still Light, which is the dilemma working; a fix would add a rule for a symptom | `design/shared-world.md` |
 | 2026-12-24 | **Playtest games are not written to the stats** | The stats describe the classic cards; a table for the new ones can wait until the rules settle | `game/SITE.md` |
